@@ -1,3 +1,4 @@
 #!/bin/sh
 
-../../../specware-emacs
+# Run bin/specware-emacs (three levels up from Contents/Resources).
+exec "$(cd "$(dirname "$0")" && pwd)/../../../specware-emacs" "$@"
