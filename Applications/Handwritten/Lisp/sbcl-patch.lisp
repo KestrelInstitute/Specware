@@ -120,10 +120,20 @@
 (define-alien-variable ("dynamic_space_size" dynamic-space-size-bytes)
     unsigned-long)
 
+;; Newer SBCLs (e.g. 2.6.x) no longer define some of these SB-VM
+;; constants, and interning them is a package-lock error at read time,
+;; so look them up at run time and count a missing space as 0.
+(defun sb-vm-space-n-bytes (start-name end-name)
+  (let ((start (find-symbol start-name "SB-VM"))
+        (end (find-symbol end-name "SB-VM")))
+    (if (and start end (boundp start) (boundp end))
+        (- (symbol-value end) (symbol-value start))
+      0)))
+
 (defun heap-n-bytes ()
   (+ dynamic-space-size-bytes
-     (- sb-vm::read-only-space-end sb-vm::read-only-space-start)
-     (- sb-vm::static-space-end sb-vm::static-space-start)))
+     (sb-vm-space-n-bytes "READ-ONLY-SPACE-START" "READ-ONLY-SPACE-END")
+     (sb-vm-space-n-bytes "STATIC-SPACE-START" "STATIC-SPACE-END")))
 
 (defvar *fasl-type* sb-fasl:*fasl-file-type*)
 

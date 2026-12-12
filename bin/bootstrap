@@ -30,6 +30,19 @@ SPECWARE_EXECUTABLE="$SPECWARE4"/Applications/Specware/bin/unix/Specware4.sbclex
 # To override SBCL_SIZE, preset SBCL_SIZE before invoking this script.
 SBCL_SIZE="${SBCL_SIZE:=2400}"
 
+# Use sbcl from the PATH if there is one; otherwise fall back to $SBCL.
+if command -v sbcl >/dev/null 2>&1 ; then
+    SBCL_CMD=sbcl
+elif [ -n "$SBCL" ] && [ -x "$SBCL" ] ; then
+    SBCL_CMD="$SBCL"
+elif [ -n "$SBCL" ] && command -v "$SBCL" >/dev/null 2>&1 ; then
+    SBCL_CMD="$SBCL"
+else
+    echo "Cannot find sbcl: it is not in the PATH and \$SBCL does not name an executable (SBCL=[$SBCL])."
+    exit 1
+fi
+echo "(Using SBCL: [$SBCL_CMD].)"
+
 build_executable_from_lisp_files () {
     echo "Building executable from Lisp files:"
     EXIT_ON_ERRORS="$SPECWARE4"/Applications/Handwritten/Lisp/exit-on-errors
@@ -48,7 +61,7 @@ build_executable_from_lisp_files () {
     #echo $CMD
     LOG="${SPECWARE4}/Applications/Specware/Handwritten/Lisp/Specware4.lisp.compile.log"
     echo "  Compiling the Lisp code (see $LOG):"
-    (echo $CMD | sbcl --dynamic-space-size $SBCL_SIZE --end-runtime-options --end-toplevel-options) > $LOG 2>&1
+    (echo $CMD | "$SBCL_CMD" --dynamic-space-size $SBCL_SIZE --end-runtime-options --end-toplevel-options) > $LOG 2>&1
     echo "  Checking that .sfsl files got generated:"    
     ls -lrt "$SPECWARE4"/Applications/Specware/lisp/Specware4*.sfsl
     
@@ -58,7 +71,7 @@ build_executable_from_lisp_files () {
     #echo $CMD
     echo "  Building ${SPECWARE_EXECUTABLE}:"
     LOG="${SPECWARE_EXECUTABLE}.log"
-    (echo $CMD | sbcl --dynamic-space-size $SBCL_SIZE --end-runtime-options --end-toplevel-options) > $LOG 2>&1
+    (echo $CMD | "$SBCL_CMD" --dynamic-space-size $SBCL_SIZE --end-runtime-options --end-toplevel-options) > $LOG 2>&1
     if [ -f ${SPECWARE_EXECUTABLE} ] ; then
         echo "  Successfully built ${SPECWARE_EXECUTABLE}:"
         ls -lrt ${SPECWARE_EXECUTABLE}
@@ -90,7 +103,7 @@ LOG="$SPECWARE4/Applications/Specware/lisp/Specware4.lisp.log"
 echo "Generating Lisp files from the .sw files (see $LOG):"
 cd "$SPECWARE4"/Applications/Specware/Handwritten/Lisp #yuck
 
-${SPECWARE4}/Applications/Specware/bin/unix/specware-batch.sh <<EOF > $LOG 2>&1
+${SPECWARE4}/bin/specware-batch.sh <<EOF > $LOG 2>&1
 gen-lisp /Applications/Specware/Specware4
 EOF
 
