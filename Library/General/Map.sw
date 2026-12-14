@@ -376,12 +376,12 @@ proof Isa update_preserves_finite1 [simp]
 end-proof
 
 proof Isa fromAssocList_Obligation_subtype
-  by (simp add: member_def dom_if)
+  by (simp add: List.member_iff dom_if)
 end-proof
 
 proof Isa fromAssocList_Obligation_subtype1
   apply (cut_tac d__x=alist in List__unzip_subtype_constr)
-  apply (auto simp add:  dom_if member_def
+  apply (auto simp add:  dom_if List.member_iff
          List__positionOf_def List__theElement_def)
 
 (******************************************************************************

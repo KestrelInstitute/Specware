@@ -1,3 +1,4 @@
+
 (* Copyright 2015 Kestrel Institute. See file LICENSE for license details *)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -15,7 +16,7 @@ spec
 
 import Empty
 
-proof Isa Thy_Morphism "HOL-Computational_Algebra.Primes" "HOL-Library.Permutation" Main
+proof Isa Thy_Morphism "HOL-Computational_Algebra.Primes" "HOL-Combinatorics.List_Permutation" Main
 end-proof
 
 proof Isa -verbatim
@@ -184,7 +185,7 @@ abbreviation filtermap :: "('a \<Rightarrow> 'b option) \<Rightarrow> 'a list \<
    "filtermap \<equiv>  List.map_filter"
 
 declare map_filter_simps [simp add]
-declare null_rec [simp add]
+declare List.null_code [simp add]
 
 (******************************************************************************
  * Abbreviations for subtype regularization
@@ -809,7 +810,7 @@ lemma div_gt_pos:         "\<lbrakk>0 < (j::int)\<rbrakk> \<Longrightarrow> (k >
   by (auto simp add: div_le_pos not_le [symmetric])
 
 lemma div_gt_pos_nat:     "\<lbrakk>0 < (j::nat); k > i div j \<rbrakk> \<Longrightarrow> j * k > i"
- by (metis Euclidean_Division.div_eq_0_iff div_mult2_eq no_zero_divisors not_less_zero)
+ by (metis div_eq_0_iff div_mult2_eq no_zero_divisors not_less_zero)
 
 lemma div_gt_pos_nat2:     "\<lbrakk>0 < (j::nat);  j * k > i\<rbrakk> \<Longrightarrow> k > i div j"
  by (simp add: less_mult_imp_div_less mult.commute)
@@ -888,12 +889,22 @@ lemma div_abs2_sign_pos:        "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrig
 
 lemma div_abs_unique:
   "\<lbrakk>(0::int) \<noteq> b; a = b*q + r; 0\<le>r; r<\<bar>b\<bar> \<rbrakk>  \<Longrightarrow> (a div \<bar>b\<bar>) * sign b = q"
-   apply(auto simp add: neq_iff div_pos_unique le_less)
-   apply(cut_tac a="(b*(q - 1) + r+b)" and b=b and q="q - 1" and r="r+b"
-         in div_neg_unique, auto simp add: zdiv_zminus2_eq_if algebra_simps)
-   apply (subgoal_tac "q = -1", auto)
-   apply (metis add_less_same_cancel1 diff_0_right diff_minus_eq_add eq_iff_diff_eq_0 less_numeral_extra(3) minus_zero mult.commute mult_minus1_right)
-   by (metis less_irrefl minus_add_cancel monoid_add_class.add.right_neutral mult_minus1)
+proof -
+  assume b: "(0::int) \<noteq> b" and a: "a = b*q + r" and r: "0 \<le> r" "r < \<bar>b\<bar>"
+  show ?thesis
+  proof (cases "0 < b")
+    case True
+    then have "a div \<bar>b\<bar> = q"
+      using a r by (intro div_pos_unique) simp_all
+    with True show ?thesis by (simp add: sign_def)
+  next
+    case False
+    with b have neg: "b < 0" by simp
+    then have "a div \<bar>b\<bar> = - q"
+      using a r by (intro div_pos_unique) simp_all
+    with neg show ?thesis by (simp add: sign_def)
+  qed
+qed
 
 lemma abs_mod:                   "\<lbrakk>j \<noteq> (0::int)\<rbrakk> \<Longrightarrow> \<bar>i mod j\<bar> = \<bar>\<bar>i\<bar> - \<bar>(i div j) * j\<bar>\<bar>"
   by (cases "i \<le> 0", auto simp add: abs_mul mod_via_div neq_iff not_le div_signs algebra_simps)
@@ -1352,6 +1363,12 @@ lemma divC_is_smallest:       "\<lbrakk>(j::int) \<noteq> 0; (i * sign j) \<le> 
 * We need a few auxiliary lemmas staing the basic insights
 *****************************************************************************)
 
+
+(* pos_mod_conj and neg_mod_conj were removed from HOL *)
+lemma pos_mod_conj: "(0::int) < b \<Longrightarrow> 0 \<le> a mod b \<and> a mod b < b"
+  by simp
+lemma neg_mod_conj: "b < (0::int) \<Longrightarrow> a mod b \<le> 0 \<and> b < a mod b"
+  by simp
 
 lemma divR_def_aux1: "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> (2*\<bar>a mod b\<bar> = \<bar>b\<bar>) = (\<not>(b dvd a) \<and> b dvd 2*a)"
   (**************************************************************************
@@ -1942,25 +1959,37 @@ lemma oinsert_x_y: "oinsert x (oinsert y l) = oinsert y (oinsert x l)"
 
 subsection \<open> Permutation \<close>
 
-lemma perm_primel [rule_format]: "xs <~~> ys ==> primel xs --> primel ys"
-  apply (unfold primel_def, induct set: perm)
-  apply (simp, simp, simp (no_asm), blast, blast)
-  done
+(* xs <~~> ys now abbreviates mset xs = mset ys (HOL-Combinatorics.List_Permutation) *)
 
-lemma perm_prod: "xs <~~> ys ==> prod xs = prod ys"
-  by (induct set: perm, simp_all add: mult_ac)
-
-lemma perm_subst_oinsert: "xs <~~> ys ==> oinsert a xs <~~> oinsert a ys"
-  by (induct set: perm, auto)
-
-lemma perm_oinsert: "x # xs <~~> oinsert x xs"
+lemma mset_oinsert: "mset (oinsert x xs) = add_mset x (mset xs)"
   by (induct xs, auto)
 
+lemma mset_type: "mset (type xs) = mset xs"
+  by (induct xs, simp_all add: mset_oinsert)
+
+lemma prod_prod_mset: "prod xs = prod_mset (mset xs)"
+  by (induct xs, simp_all)
+
+lemma nondec_sorted: "nondec xs = sorted xs"
+  by (induct xs rule: nondec.induct, auto split: list.split)
+
+lemma perm_primel [rule_format]: "xs <~~> ys ==> primel xs --> primel ys"
+  by (metis primel_def set_mset_mset)
+
+lemma perm_prod: "xs <~~> ys ==> prod xs = prod ys"
+  by (simp add: prod_prod_mset)
+
+lemma perm_subst_oinsert: "xs <~~> ys ==> oinsert a xs <~~> oinsert a ys"
+  by (simp add: mset_oinsert)
+
+lemma perm_oinsert: "x # xs <~~> oinsert x xs"
+  by (simp add: mset_oinsert)
+
 lemma perm_type: "xs <~~> type xs"
-  by (induct xs, auto intro: perm_oinsert elim: perm_subst_oinsert)
+  by (simp add: mset_type)
 
 lemma perm_type_eq: "xs <~~> ys ==> type xs = type ys"
-  by (induct set: perm, simp_all add: oinsert_x_y)
+  by (metis mset_type nondec_type nondec_sorted properties_for_sort)
 
 subsection \<open> Existence of a unique prime factorization\<close>
 
@@ -2038,20 +2067,23 @@ lemma uniq_ex_aux:
       prod xs = prod ys \<and> prod xs = m --> xs <~~> ys) ==>
     primel list ==> primel x ==> prod list = prod x ==> prod x < prod ys
     ==> x <~~> list"
-  by simp
+proof -
+  assume H: "\<forall>m. m < prod ys --> (\<forall>xs ys. primel xs \<and> primel ys \<and>
+               prod xs = prod ys \<and> prod xs = m --> xs <~~> ys)"
+     and "primel list" "primel x" "prod list = prod x" "prod x < prod ys"
+  then show ?thesis
+    by (intro H [rule_format, OF \<open>prod x < prod ys\<close>]) simp
+qed
 
 lemma factor_unique [rule_format]:
   "\<forall>xs ys. primel xs \<and> primel ys \<and> prod xs = prod ys \<and> prod xs = n
     --> xs <~~> ys"
-  apply (induct n rule: nat_less_induct, safe)
-  apply (case_tac xs, force intro: primel_one_empty)
-  apply (rule perm_primel_ex [THEN exE], simp_all)
-  apply (rule perm.trans [THEN perm_sym], assumption)
-  apply (rule perm.Cons, case_tac "x = []")
-  apply (metis perm_prod perm_refl prime_primel primel_hd_tl primel_tl prod_one_empty)
-  apply (metis nat_0_less_mult_iff nat_mult_eq_cancel1 perm_primel perm_prod
-               primel_prod_gz primel_prod_less primel_tl prod.simps(2))
-  done
+proof (intro allI impI, elim conjE)
+  fix xs ys :: "nat list"
+  assume "primel xs" "primel ys" "prod xs = prod ys"
+  then show "xs <~~> ys"
+    by (metis prod_prod_mset prime_factorization_prod_mset_primes primel_def set_mset_mset)
+qed
 
 lemma perm_nondec_unique:
     "xs <~~> ys ==> nondec xs ==> nondec ys ==> xs = ys"
@@ -2431,13 +2463,14 @@ lemma mod_add_inv_0 [simp]:
 lemma mod_add_inv:
   "\<lbrakk>prime p; (x::nat) < p; y < p; x \<noteq> y\<rbrakk> \<Longrightarrow> ((x + y) mod p = 0) =  (x = p - y)"
   apply(auto)
-  by (metis add_diff_cancel_right' add_eq_0_iff_both_eq_0 dvd_def mod_add_limit mult.right_neutral mult_0_right)
+  by (metis add_diff_cancel_right' add_eq_0_iff_both_eq_0 dvd_def mod_add_limit
+            mult.right_neutral mult_0_right)
 
 lemma mod_sub_eq:
   "\<lbrakk>prime p; (x::nat) < p; y < p; y \<le> x; (x - y) mod p = 0\<rbrakk> \<Longrightarrow> x = y"
 by auto
 
-(* Unnecessary: Use Divides.mod_eq_dvd_iff_nat
+(* Unnecessary: Use mod_eq_dvd_iff_nat
 lemma mod_eq_dvd_iff: "\<lbrakk>(y::nat) \<le> x\<rbrakk> \<Longrightarrow> (x mod p = y mod p) =  (p dvd x - y)"
 apply (auto simp add: dvd_def)
 apply (drule nat_mod_eq_lemma, auto)
@@ -2452,18 +2485,18 @@ by (simp add: power2_eq_square  dvd_eq_mod_eq_0 [symmetric] prime_dvd_mult_nat,
 
 lemma mod_square_eq_aux:
    "\<lbrakk>prime p; (x::nat) < p;  (y::nat) < p; y\<^sup>2 \<le> x\<^sup>2; x\<^sup>2 mod p = y\<^sup>2 mod p\<rbrakk> \<Longrightarrow> x = p - y \<or> x = y"
-apply (auto simp add: Divides.mod_eq_dvd_iff_nat, subst mod_add_inv [symmetric], assumption+)
-apply (frule power2_le_imp_le, simp)
-apply (subgoal_tac "p dvd (x+y)*(x-y)", thin_tac "p dvd x\<^sup>2 - y\<^sup>2")
-apply (meson dvd_imp_mod_0 Divides.mod_eq_dvd_iff_nat mod_eq_small_is_eq prime_dvd_multD)
+  apply (auto simp add: mod_eq_dvd_iff_nat, subst mod_add_inv [symmetric], simp+)
+  apply (subgoal_tac "p dvd (x+y)*(x-y)", thin_tac "p dvd x\<^sup>2 - y\<^sup>2")
+   apply (metis mod_eq_dvd_diff_nat mod_less power2_nat_le_eq_le prime_dvd_mult_iff
+                dvd_imp_mod_0 le_less_trans mod_if)
 proof -
   assume a1: "p dvd x\<^sup>2 - y\<^sup>2"
   have f2: "x\<^sup>2 = (x + y - y) * x"
     by (simp add: power2_eq_square)
   have "y * x + y * y = (x + y) * y"
-    by (metis add_mult_distrib mult.commute)
+    by (simp add: distrib_left mult.commute)
   then show "p dvd (x + y) * (x - y)"
-    using f2 a1 by (metis diff_diff_left diff_mult_distrib mult.commute power2_eq_square)
+    by (metis a1 diff_diff_add diff_mult_distrib diff_mult_distrib2 f2 power2_eq_square)
 qed
 
 lemma mod_square_eq:
@@ -2476,7 +2509,7 @@ done
 lemma mod_square_iff_aux:
    "\<lbrakk>prime p; (x::nat) < p; x\<^sup>2 \<le> (p - x)\<^sup>2\<rbrakk> \<Longrightarrow>  (p - x)\<^sup>2 mod p = x\<^sup>2 mod p"
 apply (frule power2_le_imp_le, simp)
-apply (simp add: Divides.mod_eq_dvd_iff_nat)
+apply (simp add: mod_eq_dvd_iff_nat)
 apply (rule_tac t="(p - x)\<^sup>2 - x\<^sup>2" and s="(p - x + x) * (p - x - x)" in subst, simp_all)
 apply (simp add: power2_eq_square  diff_mult_distrib2, simp add: algebra_simps diff_mult_distrib2)
 done
@@ -2680,12 +2713,23 @@ lemma int_less_not_pos_pow: "i < 2^j \<Longrightarrow> int k \<noteq> int i - 2^
 
 lemma zmod_unique:
   "\<lbrakk>0 \<le> z\<rbrakk> \<Longrightarrow> \<exists>!i. 0 \<le> i \<and> i \<le> z \<and> (\<exists>k. i = (x::int) + k * (z + 1))"
- apply (rule_tac a="x mod (z+1)" in ex1I)
- apply (cut_tac a=x and b = "z+1" in pos_mod_bound, simp_all)
- apply (rule_tac x="- (x div (z+1))" in exI, simp add: mod_via_div)
- apply auto
- apply (rule_tac q="-k" in  mod_pos_unique [symmetric], auto)
-done
+proof -
+  assume z: "0 \<le> z"
+  show ?thesis
+  proof (rule ex1I [where a="x mod (z+1)"])
+    have "x mod (z+1) = x + (- (x div (z+1))) * (z+1)"
+      by (simp add: minus_mult_div_eq_mod [symmetric] algebra_simps)
+    moreover have "0 \<le> x mod (z+1)" "x mod (z+1) \<le> z"
+      using z pos_mod_bound [of "z+1" x] by simp_all
+    ultimately show "0 \<le> x mod (z+1) \<and> x mod (z+1) \<le> z \<and> (\<exists>k. x mod (z+1) = x + k * (z+1))"
+      by blast
+  next
+    fix i assume "0 \<le> i \<and> i \<le> z \<and> (\<exists>k. i = x + k * (z+1))"
+    then obtain k where "0 \<le> i" "i \<le> z" "i = x + k * (z+1)" by auto
+    then show "i = x mod (z+1)"
+      by (metis mod_mult_self3 mod_pos_pos_trivial add.commute zle_add1_eq_le le_imp_0_less add1_zle_eq order.strict_iff_not linorder_not_le zless_add1_eq)
+  qed
+qed
 
 
 (******************************************************************************)

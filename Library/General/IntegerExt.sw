@@ -104,21 +104,21 @@ lemma Integer__primesLessThan_Obligation_the_aux:
    \<Longrightarrow> \<forall>p. prime p \<longrightarrow> (\<exists>i. List__e_at_at__stp prime (butlast l, i) = Some p) = (p < limit)"
  apply (frule_tac m=limit in List__sorted_p_max_is_last, auto)
  apply (drule_tac x="limit" in spec, auto,
-        simp add: member_def List__e_at_at__stp_nth split: if_splits,
+        simp add: List.member_iff List__e_at_at__stp_nth split: if_splits,
         rotate_tac -1, drule sym, simp)
  apply (drule_tac x="l!i" in spec,
-        simp add: member_def List__e_at_at__stp_nth list_all_length, auto)
+        simp add: List.member_iff List__e_at_at__stp_nth list_all_length, auto)
  apply (drule listall_butlast,
-        simp add: member_def List__e_at_at__stp_nth split: if_splits)
+        simp add: List.member_iff List__e_at_at__stp_nth split: if_splits)
  apply (drule List__sorted_p_last_is_max,
         rotate_tac -1, drule_tac x="i" in spec, auto simp add: nth_butlast)
  apply (drule_tac x="p" in spec, auto,
-        simp add: member_def List__e_at_at__stp_nth split: if_splits)
+        simp add: List.member_iff List__e_at_at__stp_nth split: if_splits)
  apply (case_tac "i = length l - 1")
  apply (subgoal_tac "0 < length l", simp add: last_conv_nth,
         rule_tac y=i in le_less_trans, simp_all)
  apply (rule_tac x=i in exI, drule listall_butlast,
-        auto simp add: member_def List__e_at_at__stp_nth nth_butlast)
+        auto simp add: List.member_iff List__e_at_at__stp_nth nth_butlast)
 done
 end-proof
 % ------------------------------------------------------------------------------
@@ -179,7 +179,7 @@ proof Isa primesLessThan_Obligation_the
                    Integer__primesLessThan_Obligation_the_aux)
   apply (rule List__sorted_p_max_is_last [symmetric], simp_all)
   apply (rotate_tac -3, drule_tac x=limit in spec, auto,
-         simp add: List__e_at_at__stp_nth member_def split: if_splits,
+         simp add: List__e_at_at__stp_nth List.member_iff split: if_splits,
          drule sym, simp)
   apply (rotate_tac -4, drule_tac x="x!i" in spec,  drule mp, simp add: list_all_length,
          auto simp add: List__e_at_at__stp_nth) *)
@@ -395,7 +395,7 @@ lemma Euler_aux5: "\<lbrakk>2 < p; prime p; a\<^sup>2 mod p = 1 \<rbrakk>
   apply (subgoal_tac "a\<^sup>2 mod p = 1 mod p", thin_tac "a\<^sup>2 mod p = 1")
   apply (case_tac "a=0", simp)
   apply (simp only: power2_eq_square zmod_int int_int_eq [symmetric]
-                    of_nat_mult Euclidean_Division.euclidean_ring_cancel_class.mod_eq_dvd_iff)
+                    of_nat_mult mod_eq_dvd_iff)
   apply (rule_tac t="int a - -1" and s="int(a+1)" in subst, simp)
   apply (cut_tac x="int a" in Rings.ring_1_class.square_diff_one_factored)
   apply (simp add: of_nat_add [symmetric] of_nat_diff [symmetric] Primes.prime_dvd_mult_eq_int)
@@ -861,7 +861,7 @@ end-proof
 proof Isa fromBigEndian_Obligation_the
  apply (simp add: Integer__bigEndian_p_def)
  apply (rule Integer__fromLittleEndian_Obligation_the,
-        auto simp add: member_def)
+        auto simp add: List.member_iff)
 end-proof
 
 % -------------------------------------------------------
@@ -876,7 +876,7 @@ lemma Integer__littleEndian_p_bound:
   apply (case_tac "xs = []", simp_all)
   apply (simp add: Integer__littleEndian_p_def List__map2_def List__tabulate_singleton)
   apply (simp add: Integer__littleEndian_p_def List__map2_def Let_def
-                   List__tabulate_snoc List__length_tabulate member_def,
+                   List__tabulate_snoc List__length_tabulate List.member_iff,
          clarify)
   apply (drule mp, clarify, drule_tac x=d in spec, clarify)
   by (metis (no_types, lifting) Integer__e_ast_ast_ast__def add.commute mult.commute mult_add_mono)
@@ -893,13 +893,13 @@ lemma Integer__littleEndian_p_snoc:
                  \<and> d < base \<and> d = x div weight))"
  apply (case_tac "d < base")
  apply (simp add: Integer__littleEndian_p_def List__map2_def Let_def
-                  List__tabulate_snoc List__length_tabulate member_def of_nat_power[symmetric]
+                  List__tabulate_snoc List__length_tabulate List.member_iff of_nat_power[symmetric]
              del: of_nat_power)
  apply (rule conj_cong, simp)
  apply (rule div_mod_split)
- apply (simp only: member_def [symmetric], drule Integer__littleEndian_p_bound, auto )
+ apply (simp only: List.member_iff [symmetric], drule Integer__littleEndian_p_bound, auto )
  apply (simp add: Integer__littleEndian_p_def List__map2_def Let_def)
- apply (auto simp add: Integer__littleEndian_p_def List__map2_def member_def Let_def)
+ apply (auto simp add: Integer__littleEndian_p_def List__map2_def List.member_iff Let_def)
 using Integer__e_ast_ast_ast__def by presburger
 
 lemma Integer__littleEndian_p_snoc2:
@@ -1258,7 +1258,7 @@ by (simp only: Integer__in_p_simp, arith)
 lemma Integer__fromLittleEndian_Obligation_the1:
   "\<lbrakk>digits \<noteq> [];  base \<ge> 2; \<forall>(d::nat). \<forall>d\<in>set(digits). d<base\<rbrakk>  \<Longrightarrow>
    \<exists>!(x::nat). Integer__littleEndian_p(digits, base, x)"
- by (simp add: Integer__littleEndian_p_def member_def)
+ by (simp add: Integer__littleEndian_p_def List.member_iff)
 
 lemma Integer__fromBigEndian_Obligation_the1:
  "\<lbrakk>digits \<noteq> []; base \<ge> 2; \<forall>d\<in>set(digits). d<base\<rbrakk>
@@ -1331,7 +1331,7 @@ lemma Integer__toBigEndian_elements:
   \<Longrightarrow> \<forall>x\<in>set (Integer__toBigEndian (n, a, len)). x < a"
   apply (simp add: Integer__toBigEndian_def)
   apply (rule the1I2, rule Integer__toBigEndian_Obligation_the)
-  apply (simp_all add: Integer__bigEndian_p_def Integer__littleEndian_p_def member_def)
+  apply (simp_all add: Integer__bigEndian_p_def Integer__littleEndian_p_def List.member_iff)
 done
 
 
@@ -1441,7 +1441,7 @@ lemma Integer__toMinBigEndian_nonnil:
   apply (simp add: Integer__toMinBigEndian_def LeastM_def)
   apply (rule someI2_ex)
   apply (simp add: Integer__toMinBigEndian_exists,
-         simp add: Integer__bigEndian_p_def Integer__littleEndian_p_def member_def)
+         simp add: Integer__bigEndian_p_def Integer__littleEndian_p_def List.member_iff)
 done
 
 lemma Integer__toMinBigEndian_elements:
@@ -1450,7 +1450,7 @@ lemma Integer__toMinBigEndian_elements:
   apply (simp add: Integer__toMinBigEndian_def LeastM_def)
   apply (rule someI2_ex)
   apply (simp add: Integer__toMinBigEndian_exists,
-         simp add: Integer__bigEndian_p_def Integer__littleEndian_p_def member_def)
+         simp add: Integer__bigEndian_p_def Integer__littleEndian_p_def List.member_iff)
 done
 
 

@@ -1462,7 +1462,7 @@ proof Isa unzip3_Obligation_subtype
         drule mp, simp add: Seq__zip_equilong_left)
  apply (drule_tac x=ab in spec, drule_tac x="Seq__zip (ac, ba)" in spec, 
         drule mp, simp add: Seq__zip_equilong_left)
- apply (drule mp, simp_all, clarify)
+ apply (drule mp, simp_all)
  apply (cut_tac Seq__unzip_Obligation_subtype,
         simp add: bij_ON_def bij_on_def Seq__zip3_alt inj_on_def  Ball_def, 
         clarify, rotate_tac -1, thin_tac "_")
@@ -1703,7 +1703,7 @@ proof Isa unflatten_Obligation_the
          rule Collect_cong, drule_tac x=i in spec,
          case_tac "x2 i", simp_all)
   apply (simp (no_asm_simp) add: Stream__flattenF_def Stream__map_def
-                                 Stream__forall_p_def null_def
+                                 Stream__forall_p_def List.null_iff
                                  Stream__removePrefix_def
                                  Seq__length_to_list_length [symmetric])
   apply (rotate_tac -2, thin_tac _, thin_tac _, thin_tac _, 

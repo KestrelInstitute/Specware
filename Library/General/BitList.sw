@@ -316,7 +316,7 @@ theorem byte_PLUS_simp2 is
 
 
 proof Isa Bits_prop [simp]
-  by (auto simp add: member_def image_iff)
+  by (auto simp add: List.member_iff image_iff)
 end-proof
 
 
@@ -326,7 +326,7 @@ proof Isa toNat_bound [simp]
 end-proof
 
 proof Isa toNat_zero
-   by (simp add: toNat_def member_def Integer__fromBigEndian_zero [symmetric], simp add: Ball_def)
+   by (simp add: toNat_def List.member_iff Integer__fromBigEndian_zero [symmetric], simp add: Ball_def)
 
 (******************************************************************************)
 (* We need an Isabelle-specific version as well *)
@@ -400,7 +400,7 @@ proof Isa bits_injective [simp]
  apply (cut_tac n=n and m=m and base=2 in Integer__toBigEndian_injective,
         auto simp add: toBits_def)
  apply (drule map_inj_on, auto)
- apply (rule_tac B ="{x. x<2}" in subset_inj_on,
+ apply (rule_tac A ="{x. x<2}" in inj_on_subset,
         auto simp add: Integer__toBigEndian_subset)
 end-proof
 

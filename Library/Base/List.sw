@@ -743,12 +743,50 @@ lemma permutes_trans:
    \<exists> m . List__permutesToWithMoves m l1 l3"
   by (simp add: exI[of _ "List__permTrans m1 m2"] exI[of _ l2])
 
+lemma permutes_refl: "\<exists>m. List__permutesToWithMoves m l l"
+proof (induct l)
+  case Nil
+  show ?case by (rule exI [of _ List__permNil]) simp
+next
+  case (Cons a l)
+  then show ?case by (rule permutes_cons_ex)
+qed
+
+lemma permutes_move_front:
+  "\<exists>m. List__permutesToWithMoves m (x # ys @ zs) (ys @ x # zs)"
+proof (induct ys)
+  case Nil
+  show ?case using permutes_refl by simp
+next
+  case (Cons y ys)
+  have "List__permutesToWithMoves List__permSwap (x # y # ys @ zs) (y # x # ys @ zs)"
+    by simp
+  moreover obtain m where "List__permutesToWithMoves m (x # ys @ zs) (ys @ x # zs)"
+    using Cons by blast
+  then have "List__permutesToWithMoves (List__permCons m) (y # x # ys @ zs) (y # ys @ x # zs)"
+    by simp
+  ultimately show ?case
+    by (simp only: append_Cons) (rule permutes_trans)
+qed
+
+(* perm (<~~>) is now mset equality, so there is no perm.induct: induct on l1 instead *)
 lemma perm_to_permutes: "l1 <~~> l2 ==> (\<exists>m . List__permutesToWithMoves m l1 l2)"
-  apply (induct l1 l2 rule: perm.induct)
-  apply (simp add: exI[of _ List__permNil])
-  apply (simp add: exI[of _ List__permSwap])
-  apply (auto simp add: permutes_cons_ex permutes_trans)
-  done
+proof (induct l1 arbitrary: l2)
+  case Nil
+  then show ?case by (simp add: exI[of _ List__permNil])
+next
+  case (Cons x xs)
+  have "x \<in> set l2" using mset_eq_setD [OF Cons.prems] by auto
+  then obtain ys zs where l2: "l2 = ys @ x # zs" by (meson split_list)
+  with Cons.prems have "xs <~~> ys @ zs" by simp
+  then obtain m1 where "List__permutesToWithMoves m1 xs (ys @ zs)"
+    using Cons.hyps by blast
+  then have m1: "List__permutesToWithMoves (List__permCons m1) (x # xs) (x # ys @ zs)"
+    by simp
+  obtain m2 where m2: "List__permutesToWithMoves m2 (x # ys @ zs) (ys @ x # zs)"
+    using permutes_move_front [of x ys zs] by blast
+  from m1 m2 l2 show ?case by (simp only:) (rule permutes_trans)
+qed
 end-proof
 % end of Isabelle verbatim block
 %%%%%%%%%%%%%%%%%%%%
@@ -905,7 +943,7 @@ proof splitAtRightmost_subtype_constr
          drule_tac x=a in spec, erule mp)
   apply (auto simp add: List__rightmostPositionSuchThat_def Let_def
               split: if_splits)
-  apply (simp add: null_def, drule last_in_set)
+  apply ((simp add: List.null_iff)?, drule last_in_set)
   apply (erule rev_mp)
   apply (simp (no_asm_simp) add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
@@ -1981,7 +2019,7 @@ end-proof
 
 
 proof Isa empty_p__def
-  by (simp add: null_def)
+  by (simp add: List.null_iff)
 end-proof
 
 proof Isa theElement__stp_Obligation_the
@@ -3257,7 +3295,8 @@ qed
 end-proof
 
 proof Isa rotateLeft_subtype_constr
-  by (simp add: Let_def List__rotateLeft_def list_all_length nth_append)
+  by (auto simp add: Let_def List__rotateLeft_def list_all_iff
+           dest: in_set_dropD in_set_takeD)
 end-proof
 
 proof Isa rotateRight_subtype_constr
@@ -3267,12 +3306,7 @@ proof Isa rotateRight_subtype_constr
 end-proof
 
 proof Isa length_rotateLeft [simp]
-proof (auto simp: List__rotateLeft_def Let_def)
- assume NE: "l \<noteq> []"
- let ?n = "n mod length l"
- from NE have "?n < length l" by auto
- thus "length l + min (length l) ?n - ?n = length l" by auto
-qed
+  by (auto simp: List__rotateLeft_def Let_def)
 end-proof
 
 proof Isa length_rotateRight [simp]
@@ -3417,7 +3451,7 @@ proof -
  proof (rule ccontr)
   assume "\<not> 0 \<le> zk"
   hence "zk < 0" by auto
-  with `int n > 0` have "zk * int n < 0" by (auto simp: mult_pos_neg2)
+  with `int n > 0` have "zk * int n < 0" by (auto simp: mult_neg_pos)
   with MUL `int (length l) \<ge> 0` show False by auto
  qed
  define k where "k = nat zk"
@@ -3710,9 +3744,10 @@ next
    proof (rule ccontr)
     assume "k \<noteq> 0"
     with `k < length POSs'` have "k - 1 < length POSs' - 1" by auto
-    hence "int (k - 1) < int (length POSs') - 1" by auto
-    with I' List__increasingNats_p_def `k \<noteq> 0`
-     have "POSs' ! (k - 1) < POSs' ! k" by auto
+    hence K: "int (k - 1) < int (length POSs') - 1" by auto
+    have "POSs' ! (k - 1) < POSs' ! (k - 1 + 1)"
+     using I' K unfolding List__increasingNats_p_def by blast
+    with `k \<noteq> 0` have "POSs' ! (k - 1) < POSs' ! k" by simp
     with `POSs' ! k = 0` show False by auto
    qed
    from `k < length POSs'` have "POSs' \<noteq> []" by auto
@@ -4323,9 +4358,10 @@ next
    proof (rule ccontr)
     assume "k \<noteq> 0"
     with `k < length POSs'` have "k - 1 < length POSs' - 1" by auto
-    hence "int (k - 1) < int (length POSs') - 1" by auto
-    with I' List__increasingNats_p_def `k \<noteq> 0`
-     have "POSs' ! (k - 1) < POSs' ! k" by auto
+    hence K: "int (k - 1) < int (length POSs') - 1" by auto
+    have "POSs' ! (k - 1) < POSs' ! (k - 1 + 1)"
+     using I' K unfolding List__increasingNats_p_def by blast
+    with `k \<noteq> 0` have "POSs' ! (k - 1) < POSs' ! k" by simp
     with `POSs' ! k = 0` show False by auto
    qed
    from `k < length POSs'` have "POSs' \<noteq> []" by auto
@@ -4762,7 +4798,7 @@ proof -
  hence M: "\_foralli. i mem POSs = List__sublistAt_p (subl, i, supl)"
   by auto
  assume "\_not null POSs"
- hence "hd POSs mem POSs" by (auto simp: null_def)
+ hence "hd POSs mem POSs" by (auto simp: List.null_iff)
  with M have "List__sublistAt_p (subl, hd POSs, supl)" by auto
  then obtain pre and post
   where "pre @ subl @ post = supl" and "length pre = hd POSs"
@@ -4788,7 +4824,7 @@ proof -
  hence M: "\<forall>i. i mem POSs = List__sublistAt_p (subl, i, supl)"
   by auto
  assume "\_not null POSs"
- hence "last POSs mem POSs" by (auto simp: null_def)
+ hence "last POSs mem POSs" by (auto simp: List.null_iff)
  with M have "List__sublistAt_p (subl, last POSs, supl)" by auto
  then obtain pre and post
   where "pre @ subl @ post = supl" and "length pre = last POSs"
@@ -4816,7 +4852,7 @@ proof Isa splitAtLeftmost_subtype_constr
          drule_tac x=x2 in spec, erule mp)
   apply (auto simp add: List__leftmostPositionSuchThat_def Let_def
               split: if_splits)
-  apply (simp add: null_def, drule hd_in_set)
+  apply ((simp add: List.null_iff)?, drule hd_in_set)
   apply (erule rev_mp)
   apply (simp (no_asm_simp) add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
@@ -4830,7 +4866,7 @@ proof Isa splitAtRightmost_subtype_constr
          drule_tac x=x2 in spec, erule mp)
   apply (auto simp add: List__rightmostPositionSuchThat_def Let_def
               split: if_splits)
-  apply (simp add: null_def, drule last_in_set)
+  apply ((simp add: List.null_iff)?, drule last_in_set)
   apply (erule rev_mp)
   apply (simp (no_asm_simp) add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
@@ -4845,7 +4881,7 @@ proof -
   have IF: "(if null POSs then None else Some (hd POSs)) = Some i"
    by (auto simp: List__leftmostPositionSuchThat_def Let_def)
  hence NE: "POSs \<noteq> []" by (cases POSs, auto)
- with IF have I: "i = hd POSs" by (auto simp: null_def)
+ with IF have I: "i = hd POSs" by (auto simp: List.null_iff)
  with NE have "i mem POSs" by auto
  from POSs_def
   have "POSs = (THE POSs.
@@ -4872,7 +4908,7 @@ proof -
   have IF: "(if null POSs then None else Some (last POSs)) = Some i"
    by (auto simp: List__rightmostPositionSuchThat_def Let_def)
  hence NE: "POSs \<noteq> []" by (cases POSs, auto)
- with IF have I: "i = last POSs" by (auto simp: null_def)
+ with IF have I: "i = last POSs" by (auto simp: List.null_iff)
  with NE have "i mem POSs" by auto
  from POSs_def
   have "POSs = (THE POSs.
@@ -4892,13 +4928,13 @@ qed
 end-proof
 
 proof Isa findLeftmost_subtype_constr
-  apply (simp add:  List__findLeftmost_def Let_def list_all_iff null_def
+  apply (simp add:  List__findLeftmost_def Let_def list_all_iff List.null_iff
               split: option.split, auto)
   apply (drule hd_in_set, auto)
 end-proof
 
 proof Isa findRightmost_subtype_constr
-  apply (simp add:  List__findRightmost_def Let_def list_all_iff null_def
+  apply (simp add:  List__findRightmost_def Let_def list_all_iff List.null_iff
               split: option.split, auto)
   apply (drule last_in_set, auto)
 end-proof
@@ -4911,7 +4947,7 @@ proof Isa findLeftmostAndPreceding_subtype_constr
               split: if_splits)
   (** first subgoal has a proof similar to one above ***)
   apply (erule_tac bspec, rule nth_mem)
-  apply (simp add: null_def, drule hd_in_set, erule rev_mp)
+  apply ((simp add: List.null_iff)?, drule hd_in_set, erule rev_mp)
   apply (simp (no_asm_simp) add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
   apply (clarify, drule_tac x="hd x" in spec, simp)
@@ -4927,7 +4963,7 @@ proof Isa findRightmostAndFollowing_subtype_constr
               split: if_splits)
   (** first subgoal has a proof similar to one above ***)
   apply (erule_tac bspec, rule nth_mem)
-  apply (simp add: null_def, drule last_in_set, erule rev_mp)
+  apply ((simp add: List.null_iff)?, drule last_in_set, erule rev_mp)
   apply (simp (no_asm_simp) add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
   apply (clarify, drule_tac x="last x" in spec, simp)
@@ -4943,7 +4979,7 @@ proof -
   have IF: "(if null POSs then None else Some (hd POSs)) = Some i"
    by (auto simp: List__leftmostPositionSuchThat_def Let_def)
  hence NE: "POSs \<noteq> []" by (cases POSs, auto)
- with IF have I: "i = hd POSs" by (auto simp: null_def)
+ with IF have I: "i = hd POSs" by (auto simp: List.null_iff)
  with NE have "i mem POSs" by auto
  from POSs_def
   have "POSs = (THE POSs.
@@ -4979,7 +5015,7 @@ proof -
   have IF: "(if null POSs then None else Some (last POSs)) = Some i"
    by (auto simp: List__rightmostPositionSuchThat_def Let_def)
  hence NE: "POSs \<noteq> []" by (cases POSs, auto)
- with IF have I: "i = last POSs" by (auto simp: null_def)
+ with IF have I: "i = last POSs" by (auto simp: List.null_iff)
  with NE have "i mem POSs" by auto
  from POSs_def
   have "POSs = (THE POSs.
@@ -5146,14 +5182,17 @@ proof Isa List__permutesTo_p_curried__def
 end-proof
 
 proof Isa List__permutesTo_p_equiv
-  proof -
-    have helper: "equivp perm"
-      apply (rule equivpI)
-      by (auto simp add: reflp_def symp_def transp_def perm_sym)
-
-    show ?thesis
-    apply (simp add: List__permutesTo_p_def equivp_def)
-    by (auto simp add: subst[OF equivp_def, of "\<lambda> x . x", OF helper])
+  (* perm l1 l2 is now mset l1 = mset l2 (HOL-Combinatorics.List_Permutation) *)
+  proof
+    assume "List__permutesTo_p (x, y)"
+    then show "\<forall>z. List__permutesTo_p (x, z) = List__permutesTo_p (y, z)"
+      by (simp add: List__permutesTo_p_def)
+  next
+    assume "\<forall>z. List__permutesTo_p (x, z) = List__permutesTo_p (y, z)"
+    then have "List__permutesTo_p (x, y) = List__permutesTo_p (y, y)"
+      by (rule spec)
+    then show "List__permutesTo_p (x, y)"
+      by (simp add: List__permutesTo_p_def)
   qed
 end-proof
 
@@ -5651,7 +5690,7 @@ lemma List__positionsSuchThat_cons1 [simp]:
   apply (subst List__positionsSuchThat_def, simp)
   apply (rule the1I2,
          cut_tac l="l" and p=p in List__positionsSuchThat_Obligation_the,
-         simp, clarsimp simp add: member_def nth_Cons)
+         simp, clarsimp simp add: List.member_iff nth_Cons)
   apply (rule sorted_distinct_set_unique,
          simp_all add: distinct_map image_iff)
   apply (simp add: List__increasingNats_p_def)
@@ -5668,7 +5707,7 @@ lemma List__positionsSuchThat_cons2 [simp]:
   apply (subst List__positionsSuchThat_def, simp)
   apply (rule the1I2,
          cut_tac l="l" and p=p in List__positionsSuchThat_Obligation_the,
-         simp, clarsimp simp add: member_def nth_Cons)
+         simp, clarsimp simp add: List.member_iff nth_Cons)
   apply (rule sorted_distinct_set_unique,
          simp_all add: distinct_map image_iff)
   apply (simp add: List__increasingNats_p_def)
@@ -5677,14 +5716,14 @@ done
 
 lemma List__positionsSuchThat_nil [simp]:
   "List__positionsSuchThat ([], p) = []"
-  by (simp add: List__positionsSuchThat_def member_def,
+  by (simp add: List__positionsSuchThat_def List.member_iff,
       rule the_equality, auto)
 
 lemma List__positionsSuchThat_snoc1 [simp]:
   "\<lbrakk>p x\<rbrakk> \<Longrightarrow>
    List__positionsSuchThat (l@[x], p) = List__positionsSuchThat (l, p) @ [length l]"
   apply (subst List__positionsSuchThat_def, simp)
-  apply (rule the_equality, simp add: member_def nth_append, safe, simp_all)
+  apply (rule the_equality, simp add: List.member_iff nth_append, safe, simp_all)
   apply (simp add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
   apply (rule sorted_distinct_set_unique,
@@ -5695,7 +5734,7 @@ lemma List__positionsSuchThat_snoc2 [simp]:
   "\<lbrakk>\<not> (p x)\<rbrakk> \<Longrightarrow>
    List__positionsSuchThat (l@[x], p) = List__positionsSuchThat (l, p)"
   apply (subst List__positionsSuchThat_def, simp)
-  apply (rule the_equality, simp add: member_def nth_append, safe)
+  apply (rule the_equality, simp add: List.member_iff nth_append, safe)
   apply (simp add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
   apply (rule sorted_distinct_set_unique,

@@ -239,7 +239,7 @@ lemma List__unzip_Assoc_empty [simp]:
   apply (rotate_tac -2, drule sym, rotate_tac -1,
          erule rev_mp, simp add: Map__fromAssocList_def,
          subst Abs_Map__FiniteMap_inject,
-         simp_all add: member_def dom_if)
+         simp_all add: List.member_iff dom_if)
   apply (simp only: dom_eq_empty_conv [symmetric], 
          auto simp add: dom_if)
 done
@@ -256,7 +256,7 @@ lemma List__unzip_Assoc_singleton [simp]:
   apply (rotate_tac -2, 
          erule rev_mp, simp add: Map__fromAssocList_def,
          subst Abs_Map__FiniteMap_inject,
-         simp_all add: member_def dom_if)
+         simp_all add: List.member_iff dom_if)
   apply (subgoal_tac "dom (Map__update Map.empty i val) = {i}", 
          clarify, simp add: dom_if, simp_all add: Map__update_def dom_if)
   apply (drule distinct_card, simp)

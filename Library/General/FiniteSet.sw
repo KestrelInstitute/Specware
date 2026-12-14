@@ -263,12 +263,12 @@ proof Isa filter_Obligation_subtype
 end-proof
 
 proof Isa List__toSet_Obligation_subtype
- by (simp add: member_def  finite_set)
+ by (simp add: List.member_iff  finite_set)
 end-proof
 
 proof Isa List__e_fsl_fsl_bsl_bsl_Obligation_subtype
   apply (simp add:FSet__nonEmpty_p_def List__toSet_def Set__nonEmpty_p_def
-                  member_def  FSet__fromFSet_def)
+                  List.member_iff  FSet__fromFSet_def)
   apply (cut_tac FSet__toFSet_subtype_constr, simp add: univ_true)
   apply (smt FSet__fromFSet_def FSet__fromFSet_f_f List.finite_set set_empty)
 end-proof

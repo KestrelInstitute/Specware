@@ -1073,11 +1073,11 @@ end-proof
 proof isa List__unflatten__1__obligation_refine_def
   apply (simp del: List__unflatten__1.simps)
   apply (rule sym, induct l rule: length_induct)
-  apply (case_tac "null xs")
-  apply (drule_tac List__unflatten_length, simp, simp add: List__empty_p_length)
+  apply (case_tac "xs = []")
+   subgoal for xs by (frule List__unflatten_length [where l=xs], simp_all)
   apply (subst  List__unflatten__1.simps,
          drule_tac x="drop n xs" in spec,
-         simp add: null_def del: List__unflatten__1.simps)
+         simp add: List.null_iff del: List__unflatten__1.simps)
   apply (drule_tac l="drop n xs" and x="take n xs" in List__unflatten_cons)
   apply (simp_all, drule dvd_imp_le, simp_all)
 end-proof
@@ -1113,7 +1113,7 @@ end-proof
 proof isa List__leftmostPositionSuchThat__1__obligation_refine_def
   apply (simp add: List__leftmostPositionSuchThat_def
                    List__leftmostPositionSuchThat__1_def)
-  apply (induct l, auto simp add: Let_def null_def hd_map)
+  apply (induct l, auto simp add: Let_def List.null_iff hd_map)
   apply (subgoal_tac
          "\<forall>k. (None = List__leftmostPositionSuchThat__1__loop (l, k, p))
             = (None = List__leftmostPositionSuchThat__1__loop (l, Suc k, p))",
@@ -1137,7 +1137,7 @@ proof isa List__positionOf__1__obligation_refine_def
   apply (simp_all add: List__positionsOf_subtype_constr length_1_hd_conv
                   del: One_nat_def)
   apply (simp add: List__positionOf__1_def List__positionOf_def
-                   List__leftmostPositionSuchThat_def null_def
+                   List__leftmostPositionSuchThat_def List.null_iff
                    List__positionsOf_def)
   apply (erule ssubst, simp add: Let_def)
 end-proof
@@ -1185,7 +1185,7 @@ end-proof
 
 proof isa List__findRightmost__1__obligation_refine_def
   apply (induct l, auto simp add: List__findRightmost_def
-                                  List__findRightmost__1_def null_def )
+                                  List__findRightmost__1_def List.null_iff )
   apply (rotate_tac -2, erule rev_mp, induct_tac l, auto)+
 end-proof
 
@@ -1229,7 +1229,7 @@ lemma List__permute__1_Obligation_subtype_explicit:
     (\<lambda> (i::nat). if i < length l then l @@ List__positionOf(prm, i) else None)
        definedOnInitialSegmentOfLength (length l)"
   apply (auto simp add: List__definedOnInitialSegmentOfLength_def)
-  by (metis (mono_tags, hide_lams) List__e_at_at_def List__equiLong_def List__permutation_mem
+  by (metis (mono_tags, opaque_lifting) List__e_at_at_def List__equiLong_def List__permutation_mem
             List__permutation_p_def List__positionOf_length2 list_1_Isa_nth)
 end-proof
 
@@ -1298,7 +1298,7 @@ end-proof
 proof isa List__permutationOf__1__obligation_refine_def
   apply (subgoal_tac "\<forall>l2. l1 permutationOf l2 = l1 permutationOf__1 l2", simp)
   apply (induct l1)
-  apply (clarsimp simp add: List__permutationOf_nil null_def)
+  apply (clarsimp simp add: List__permutationOf_nil List.null_iff)
   apply (clarsimp simp add: List__permutationOf_cons split: option.split)
   apply (thin_tac _, rule conjI)
   apply (clarsimp simp add: List__deleteOne_refine1)
@@ -1308,21 +1308,29 @@ proof isa List__permutationOf__1__obligation_refine_def
 end-proof
 
 proof Isa List__permutesTo_p__1__obligation_refine_def
-  apply (induct l1 arbitrary: l2)
-  apply (simp_all add: List__permutesTo_p_def null_def)
-  proof -
-    fix a l1 l2
-    assume asmp:"\<And> l2 . ((l1 <~~> l2) = List__permutesTo_p__1 (l1, l2))"
-    show "(a # l1 <~~> l2) = (a \<in> set l2 \<and> List__permutesTo_p__1 (l1, remove1 a l2))"
-      apply (rule subst[OF asmp[of "remove1 a l2"]])
-      apply auto
-      apply (simp add: subst[OF perm_set_eq[of "a#l1"]])
-      apply (rule subst[of _ l1, OF remove_hd[of a]])
-      apply (rule perm_remove_perm)
-      apply simp
-      apply (simp_all add: trans[OF _ perm_sym[OF perm_remove], of _ a])
-    done
+  (* perm is now mset equality (HOL-Combinatorics.List_Permutation) *)
+proof (induct l1 arbitrary: l2)
+  case Nil
+  show ?case by (simp add: List__permutesTo_p_def List.null_iff)
+next
+  case (Cons a l1)
+  have perm_cons: "(a # l1 <~~> l2) = (a \<in> set l2 \<and> (l1 <~~> remove1 a l2))"
+    unfolding mset_remove1
+  proof
+    assume H: "a # l1 <~~> l2"
+    then have "a \<in># mset l2"
+      by (metis mset.simps(2) union_single_eq_member)
+    moreover from H have "mset l1 = mset l2 - {#a#}"
+      by (metis mset.simps(2) add_mset_remove_trivial)
+    ultimately show "a \<in> set l2 \<and> mset l1 = mset l2 - {#a#}" by simp
+  next
+    assume "a \<in> set l2 \<and> mset l1 = mset l2 - {#a#}"
+    then show "a # l1 <~~> l2" by (simp add: insert_DiffM)
   qed
+  show ?case
+    using perm_cons Cons.hyps [symmetric]
+    by (simp add: List__permutesTo_p_def del: mset.simps)
+qed
 end-proof
 
 end-spec

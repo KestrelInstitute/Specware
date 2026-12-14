@@ -92,7 +92,7 @@ lemma TwosComplement__zero_p_iff_eq_0:
                         TwosComplement__negative_p_def TwosComplement__sign_def
                         TwosComplement__zero_p_def
                         Bits__toNat_zero [symmetric]
-                        list_all_iff member_def setToPred_def)
+                        list_all_iff List.member_iff setToPred_def)
   apply (drule_tac x="hd bs" in bspec, erule hd_in_set, simp)
   apply (cut_tac bs=bs in Bits__toNat_bound, blast)
   apply (metis nat_neq_iff)
@@ -560,7 +560,7 @@ proof Isa tcNumber_Obligation_the
  (* 4 *) apply (rule_tac a="B1 # toBits (nat (i + 2 ^ (len - 1)), len - 1)" in ex1I, simp_all)
          defer defer
  (* Now we're back at cases 1 and 2 *)
- apply (case_tac "hd x", simp_all add: length_1_hd_conv, clarsimp)
+ apply (case_tac "hd x", simp_all add: length_1_hd_conv)
  (* 3a *)
  apply (subst Bits__toNat_induct, simp only: length_greater_0_iff, simp)
  apply (subst Bits__inverse_toNat_bits, simp_all)

@@ -664,7 +664,7 @@ proof Isa filterF_Obligation_the
    apply (rule_tac a="[]" in ex1I, rule_tac x="[]" in exI, simp, clarsimp)
   (** Step Case **)
    apply (clarsimp)
-   apply (drule mp, erule subset_inj_on, simp add: subset_eq)
+   apply (drule mp, erule inj_on_subset, simp add: subset_eq)
    apply (drule mp, clarsimp)
    (* must quantify over p as well -- later **)
  sorry
@@ -747,7 +747,7 @@ proof Isa flattenF_Obligation_subtype
   apply (cut_tac m=id and k="m+1" 
              and P = "\<lambda>x. 0\<le>x \<and> (\<forall>i. null (sl (i+x)))"
          in ex_has_least_nat)
-  apply (clarsimp simp add: null_def, rule classical,
+  apply (clarsimp simp add: List.null_iff, rule classical,
          drule_tac x="i+(m+1)" in spec, simp)
   apply (clarify, rule_tac x="int x" in exI, clarsimp)
   apply (drule_tac x="nat i1" in spec, auto)

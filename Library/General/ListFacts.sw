@@ -76,17 +76,14 @@ end-proof
 
 proof Isa permutesTo?_append_cons
   apply(simp add: List__permutesTo_p_def)
-  apply (metis perm_append_Cons perm_sym)
 end-proof
 
 proof Isa permutesTo?_append_cons_2
   apply(simp add: List__permutesTo_p_def)
-  apply (metis perm_append_Cons perm_sym)
 end-proof
 
 proof Isa permutesTo?_cons_and_cons_lemma
   apply(simp add: List__permutesTo_p_def)
-  apply(metis cons_perm_eq perm.swap perm.trans)
 end-proof
 
 proof Isa permutesTo?_symmetric

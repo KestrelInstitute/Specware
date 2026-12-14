@@ -3,5 +3,7 @@ session "Specware_Library_General" = "HOL" +
   sessions
     "HOL-Library"
     "HOL-Computational_Algebra"
+    "HOL-Combinatorics"
+  directories "../../Base/Isa" "../../Isa"
   theories
-    FiniteMapAsFiniteSetMorphism FiniteSetAsListMorphism
+    AllIsa FiniteMapAsFiniteSetMorphism FiniteSetAsListMorphism

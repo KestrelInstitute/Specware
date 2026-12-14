@@ -146,20 +146,8 @@ lemma Set__nonEmpty_p_stp_equ_nonEmpty_p_stp:
 lemma Set__nonEmpty_p_stp_EX_x_t:
   "\_lbrakk Set_P P__a s; Set__nonEmpty_p__stp P__a (s::'a set)\_rbrakk \_Longrightarrow
     (\_exists (x::'a) (t::'a set). P__a x \_and x \_notin t \_and (s = insert x t))"
-proof(cases "s = {}")
- assume "Set_P P__a s" "Set__nonEmpty_p__stp P__a s" "s = {}"
- from this show ?thesis by(auto simp:Set__nonEmpty_p__stp_def)
-next
- assume "Set_P P__a s" "Set__nonEmpty_p__stp P__a s" "s \_noteq {}"
- from `s \_noteq {}` have "\_exists x. x \_in s" by(auto)
- from this obtain x::'a and t::"'a set"
- where "x \_in s" and "t = (s - {x})" by auto
- from this have "s =(insert x t)" by auto
- from this `Set_P P__a s` have "P__a x" by (auto simp:Set_P_def)
- from  `t = (s - {x})` have "x \_notin t" by auto
- from `P__a x` `x \_notin t` `s =(insert x t)`
- show ?thesis by auto
-qed
+  by (metis Set.set_insert Set_Set_P_converse Set__nonEmpty_p_def 
+            Set__nonEmpty_p_stp_equ_nonEmpty_p_stp equals0I)
 end-proof
 
 % set with all elements (lift `true' to sets):
@@ -386,70 +374,38 @@ next
  show "Set__finite_p__stp P__a (insert a A)" by (simp only: Set__RSet_insert_simp)
 qed
 lemma Set__finite_equiv_finite_stp:
-"Set_P (P__a::'a\_Rightarrow bool) (s::'a set) \_Longrightarrow
+"Set_P (P__a::'a\<Rightarrow> bool) (s::'a set) \<Longrightarrow>
  (Set__finite_p__stp P__a s = finite s)"
-proof
- assume "Set_P (P__a::'a\_Rightarrow bool) (s::'a set)"
-        "Set__finite_p__stp P__a s"
- thus "finite s" by(simp add: Set__finite_p_stp_imp_finite)
-next
- assume "Set_P (P__a::'a\_Rightarrow bool) (s::'a set)"
-        "finite s"
- thus "Set__finite_p__stp P__a s" by(simp add: Set__finite_p_imp_finite_stp)
-qed
+  using Set__finite_p_imp_finite_stp Set__finite_p_stp_imp_finite by auto
+
 theorem Set__finite_less__stp_sans:
-  "\_lbrakk Set__finite_p__stp P__a (s::'a set);
+  "\<lbrakk> Set__finite_p__stp P__a (s::'a set);
     Set_P P__a s;
-    P__a (x::'a)\_rbrakk \_Longrightarrow
+    P__a (x::'a)\<rbrakk> \<Longrightarrow>
    Set__finite_p__stp P__a (s less x)"
-proof (rule_tac s="s less x" in Set__finite_p_imp_finite_stp)
- assume "Set__finite_p__stp P__a (s::'a set)"
-        "Set_P P__a s"
-        "P__a (x::'a)"
- then have "finite s" by(auto simp: Set_Fun_PD_Set_P Set__finite_p_stp_imp_finite)
- thus "finite (s less x)" by auto
-next
- assume "Set_P P__a s"
- thus "Set_P P__a (SW_Set.less s x)"
- by(simp only:Set_Fun_PD_Set_P Set__SetP_less)
-qed
+  by (metis Diff_empty Set__SetP_less Set__finite_p_imp_finite_stp Set__finite_p_stp_imp_finite 
+            Set_single_simp finite_Diff_insert less_def)
+
 lemma Set__finite_less__stp:
-  "\_lbrakk Set__finite_p__stp P__a (s::'a set);
+  "\<lbrakk> Set__finite_p__stp P__a (s::'a set);
     Set_P P__a s;
-    P__a (x::'a)\_rbrakk \_Longrightarrow
+    P__a (x::'a)\<rbrakk> \<Longrightarrow>
    Set__finite_p__stp P__a (RSet P__a (s less x))"
 by(simp only:Set_Fun_PD_Set_P Set__RSet_less_simp
                      Set__finite_less__stp_sans)
 lemma finite_induct_stp[rule_format]:
-"\_lbrakkfinite (S::'a set);
-  (P::('a set) \_Rightarrow bool) {};
-  \_forall(A::'a set) a::'a. finite A \_and Set_P PA A \_and PA a \_and P A \_longrightarrow P (insert a A)\_rbrakk
- \_Longrightarrow  Set_P PA S \_longrightarrow P S"
-  apply (erule finite.induct)
-  apply (rule impI, assumption)
-  apply (rule impI)
-  apply (drule_tac x=A in spec)
-  apply (drule_tac x=a in spec)
-  apply (erule mp)
-  apply (simp)
-  apply (rule conjI)
-  apply (rule Set_P_Set_P_insert2, simp)
-  apply (rule conjI)
-  apply (rule Set_P_insert_Pa_x, simp)
-  apply (simp add:Set_P_Set_P_insert2)
-done
-end-proof
+"\<lbrakk>finite (S::'a set);
+  (P::('a set) \<Rightarrow> bool) {};
+  \<forall>(A::'a set) a::'a. finite A \<and> Set_P PA A \<and> PA a \<and> P A \<longrightarrow> P (insert a A)\<rbrakk>
+ \<Longrightarrow>  Set_P PA S \<longrightarrow> P S"
+  apply (erule finite.induct, simp)
+  by (meson Set_P_Set_P_insert2 Set_P_insert_Pa_x)
 
-% -------------------------------------------------------
-proof Isa -verbatim
 theorem Set__Finite_to_list:
   "\<lbrakk>Set__finite_p__stp P S; Set_P P S; Set__nonEmpty_p__stp P S\<rbrakk>
      \<Longrightarrow> \<exists>l. (l \<noteq> [] \<and> S = set l \<and> list_all P l)"
-   apply (simp add: Set_P_def Set__finite_p__stp_def
-                    Set__nonEmpty_p__stp_def list_all_iff,
-          clarify)
-   apply (rule_tac x="map f [0..<n]" in exI, auto)
-done
+  by (metis (full_types) Ball_set Set_P_RSet Set_Set_P_converse Set__finite_p_stp_imp_finite 
+                         Set__nonEmpty_p__stp_def finite_list set_empty)
 end-proof
 % -------------------------------------------------------
 
@@ -548,20 +504,25 @@ next
   from aA obtain k where hkeq: "h k = a" and klessn: "k<n" by (blast elim!: equalityE)
   let ?hm = "Fun.swap k m h"
   have inj_hm: "inj_on ?hm {i. i < n}" using klessn mlessn
-    by (simp add: inj_on)
+    by (intro inj_on_imp_inj_on_swap inj_on) simp_all
   show ?thesis
   proof (intro exI conjI)
     show "inj_on ?hm {i. i < m}" using inj_hm
-      by (auto simp add: nSuc less_Suc_eq intro: subset_inj_on)
+      by (auto simp add: nSuc less_Suc_eq intro: inj_on_subset)
     show "m<n" by (rule mlessn)
     show "A = ?hm ` {i. i < m}"
     proof (rule insert_image_inj_on_eq)
       show "inj_on (Fun.swap k m h) {i. i < Suc m}" using inj_hm nSuc by simp
-      show "?hm m \_notin A" by (simp add: swap_def hkeq anot)
+      show "?hm m \_notin A" by (simp add: Fun.swap_def hkeq anot)
       show "insert (?hm m) A = ?hm ` {i. i < Suc m}"
-        using aA hkeq nSuc klessn
-        by (auto simp add: swap_def image_less_Suc fun_upd_image
-                           less_Suc_eq inj_on_image_set_diff [OF inj_on])
+      proof -
+        have T: "Transposition.transpose k m ` {i. i < Suc m} = {i. i < Suc m}"
+          using klessn nSuc by (intro transpose_image_eq) simp_all
+        have "?hm ` {i. i < Suc m} = h ` {i. i < Suc m}"
+          by (simp only: image_comp [symmetric] T)
+        moreover have "?hm m = a" by (simp add: hkeq)
+        ultimately show ?thesis using aA nSuc by simp
+      qed
     qed
   qed
 qed
@@ -663,27 +624,14 @@ by (unfold fold_def) (blast intro: fold_graph_determ)
 lemma fold_insert_aux:
  "\<lbrakk>fun_left_comm_on f (insert x A); x \<notin> A\<rbrakk>
   \<Longrightarrow> fold_graph f z (insert x A) v = (\<exists>y. fold_graph f z A y \<and> v = f x y)"
-apply auto
-apply (rule_tac A1=A and f1=f and z1=z in finite_imp_fold_graph [THEN exE])
-apply (auto dest: fold_graph_imp_finite)
-apply (rule_tac x=xa in exI, auto)
-apply (drule fold_graph.insertI, auto)
-apply (thin_tac "fold_graph f z A xa")
-apply (cut_tac x=v and y="f x xa" in fold_graph_determ)
-apply auto
-done
+  by (meson finite_imp_fold_graph finite_insert fold_graph.insertI fold_graph_determ
+            fold_graph_imp_finite)
 
 lemma fold_insert:
   "\<lbrakk>finite A; x \<notin> A; fun_left_comm_on f (insert x A)\<rbrakk>
    \<Longrightarrow> fold f z (insert x A) = f x (fold f z A)"
-apply (simp add: fold_def fold_insert_aux)
-apply (subgoal_tac "fun_left_comm_on f A")
-apply (rule the_equality)
-apply (auto intro: finite_imp_fold_graph
-        cong add: conj_cong simp add: fold_def[symmetric] fold_equality)
-apply (simp add: fun_left_comm_on_def)
-done
-
+  by (metis finite_imp_fold_graph fold_equality fold_insert_aux 
+            fun_left_comm_on_def insertCI)
 
 lemma fold_insert_remove:
  "\<lbrakk>finite A; fun_left_comm_on f (insert x A)\<rbrakk>
@@ -902,24 +850,7 @@ end-proof
 qed  *)
 
 proof Isa induction
-  proof - (* induct_tac s rule:finite_induct, auto *)
- assume ASM: "Fun_PD finite (p::'a Set__FiniteSet \_Rightarrow bool)"
-             "finite (s::'a set)"   "p {}"
-             "\_forall(s::'a set) (x::'a). finite s \_and p s \_longrightarrow p (insert x s)"
- thus "p (s::'a Set__FiniteSet)"
- proof (induct_tac s rule: finite_induct)
-  assume "finite s" thus "finite s" by assumption
- next
-  assume "p {}" thus "p {}" by assumption
- next
-  fix x F
-  assume "finite F" "x \_notin F" "p F"
-  from ASM obtain s y where "s = s" and "x = x"
-                        and "finite s \_and p s \_longrightarrow p (insert x s)"
-  by auto
-  from this ASM `finite F` `p F` show "p(insert x F)" by blast
- qed
-qed
+  by (metis finite_induct)
 end-proof
 
 proof Isa size_Obligation_the
@@ -928,7 +859,7 @@ proof Isa size_Obligation_the
         drule_tac x=x in card_Suc_Diff1, simp_all)
  apply (rule ext, clarsimp)
  apply (thin_tac _, induct_tac xa rule: finite_induct)
- apply (simp, simp only: card_empty)
+ apply (simp, simp only: card.empty)
  apply (drule_tac x=F in spec, drule mp, simp)
  apply (drule_tac x=xb in spec, simp)
 end-proof
@@ -943,7 +874,7 @@ proof Isa size__def
   apply (clarify,
          thin_tac "\<forall>x. \<not> finite x \<longrightarrow> xa x = regular_val")
   apply (induct_tac x rule: finite_induct)
-  apply (simp, simp only: card_empty)
+  apply (simp, simp only: card.empty)
   apply (drule_tac x=F in spec, drule mp, simp)
   apply (drule_tac x=xb in spec, simp)
 end-proof

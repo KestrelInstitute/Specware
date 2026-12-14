@@ -786,7 +786,6 @@ op Integer.compare (i:Int, j:Int) : Comparison = if i < j then Less
 
 proof Isa Integer__isucc_subtype_constr
  apply(auto simp add: bij_def inj_on_def surj_def)
- apply(rule_tac x="y - 1" in exI, auto)
 end-proof
 
 proof Isa infinity
@@ -826,15 +825,23 @@ proof Isa induction_pos_neg
 end-proof
 
 proof Isa e_dsh_Obligation_the
- apply(rule_tac a="zminus" in ex1I,simp_all)
- (*** first subgoal: bijectivity - same proof as below (beware of auto) ***)
- apply(simp add: bij_def inj_on_def surj_def, clarify)
- apply(rule_tac x ="-y" in  exI,simp)
- (*** second subgoal: uniqueness ***)
- apply(clarify, rule ext)
- apply(rule_tac p="\<lambda>i. x i = - i" in Integer__induction, auto)
- apply(subgoal_tac "i=0 \<or> i<0 \<or> i>0", auto)
- apply(subgoal_tac "i=0 \<or> i<0 \<or> i>0", auto)
+ apply(rule_tac a="zminus" in ex1I)
+ (*** first subgoal: bijectivity ***)
+  apply(simp add: bij_def inj_on_def surj_def)
+ (*** second subgoal: uniqueness, by induction up and down from 0 ***)
+ apply(clarsimp, rule ext)
+ subgoal premises prems for x i
+ proof (induct i rule: int_induct [where k=0])
+   case base
+   then show ?case using prems by simp
+ next
+   case (step1 i)
+   then show ?case using prems(3) [rule_format, of "i + 1"] by simp
+ next
+   case (step2 i)
+   then show ?case using prems(4) [rule_format, of "i - 1"] by simp
+ qed
+ done
 end-proof
 
 proof Isa IntegerAux__e_dsh__def
@@ -852,7 +859,6 @@ end-proof
 
 proof Isa e_dsh_subtype_constr
  apply(auto simp add: bij_def inj_on_def surj_def)
- apply(rule_tac x ="-y" in  exI, auto)
 end-proof
 
 proof Isa Integer__e_pls__def
