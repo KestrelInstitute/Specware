@@ -8,7 +8,7 @@ import Library
 %%todo why not simp add below?
 proof isa -verbatim
 (* Somehow it doesn't work to do a "simp del:" just where this interferes! *)
-declare Divides.mod_pos_pos_trivial [simp del]
+declare mod_pos_pos_trivial [simp del]
 
 end-proof
 
@@ -3824,7 +3824,7 @@ end-proof
 proof Isa ushortOfSchar_bits
   apply(simp add: C__ushortOfSchar_def C__ushortOfMathInt__1__obligation_refine_def C__ushortOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3835,7 +3835,7 @@ end-proof
 proof Isa uintOfSchar_bits
   apply(simp add: C__uintOfSchar_def C__uintOfMathInt__1__obligation_refine_def C__uintOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3846,7 +3846,7 @@ end-proof
 proof Isa ulongOfSchar_bits
   apply(simp add: C__ulongOfSchar_def C__ulongOfMathInt__1__obligation_refine_def C__ulongOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3857,7 +3857,7 @@ end-proof
 proof Isa ullongOfSchar_bits
   apply(simp add: C__ullongOfSchar_def C__ullongOfMathInt__1__obligation_refine_def C__ullongOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3868,7 +3868,7 @@ end-proof
 proof Isa uintOfSshort_bits
   apply(simp add: C__uintOfSshort_def C__uintOfMathInt__1__obligation_refine_def C__uintOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3879,7 +3879,7 @@ end-proof
 proof Isa ulongOfSshort_bits
   apply(simp add: C__ulongOfSshort_def C__ulongOfMathInt__1__obligation_refine_def C__ulongOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3890,7 +3890,7 @@ end-proof
 proof Isa ullongOfSshort_bits
   apply(simp add: C__ullongOfSshort_def C__ullongOfMathInt__1__obligation_refine_def C__ullongOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3901,7 +3901,7 @@ end-proof
 proof Isa ulongOfSint_bits
   apply(simp add: C__ulongOfSint_def C__ulongOfMathInt__1__obligation_refine_def C__ulongOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3912,7 +3912,7 @@ proof Isa ulongOfSint_bits
 proof Isa ullongOfSint_bits
   apply(simp add: C__ullongOfSint_def C__ullongOfMathInt__1__obligation_refine_def C__ullongOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3923,7 +3923,7 @@ end-proof
 proof Isa ullongOfSlong_bits
   apply(simp add: C__ullongOfSlong_def C__ullongOfMathInt__1__obligation_refine_def C__ullongOfMathInt__1_def TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3936,7 +3936,7 @@ proof Isa ushortOfChar_bits
   apply(case_tac "C__plainCharsAreSigned", simp_all)
   apply(simp add: TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3944,7 +3944,7 @@ proof Isa ushortOfChar_bits
   apply(simp)
   (* done with goal 1 *)
   defer 1
-  apply(simp add: toBits_toNat_extend Divides.mod_pos_pos_trivial)
+  apply(simp add: toBits_toNat_extend mod_pos_pos_trivial)
 end-proof
 
 proof Isa uintOfChar_bits
@@ -3952,7 +3952,7 @@ proof Isa uintOfChar_bits
   apply(case_tac "C__plainCharsAreSigned", simp_all)
   apply(simp add: TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3960,7 +3960,7 @@ proof Isa uintOfChar_bits
   apply(simp)
   (* done with goal 1 *)
   defer 1
-  apply(simp add: toBits_toNat_extend Divides.mod_pos_pos_trivial)
+  apply(simp add: toBits_toNat_extend mod_pos_pos_trivial)
 end-proof
 
 proof Isa ulongOfChar_bits
@@ -3968,7 +3968,7 @@ proof Isa ulongOfChar_bits
   apply(case_tac "C__plainCharsAreSigned", simp_all)
   apply(simp add: TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3976,7 +3976,7 @@ proof Isa ulongOfChar_bits
   apply(simp)
   (* done with goal 1 *)
   defer 1
-  apply(simp add: toBits_toNat_extend Divides.mod_pos_pos_trivial)
+  apply(simp add: toBits_toNat_extend mod_pos_pos_trivial)
 end-proof
 
 proof Isa ullongOfChar_bits
@@ -3984,7 +3984,7 @@ proof Isa ullongOfChar_bits
   apply(case_tac "C__plainCharsAreSigned", simp_all)
   apply(simp add: TwosComplement__toInt_def)
   apply(case_tac "TwosComplement__nonNegative_p bs", simp_all)
-  apply(simp add: Divides.mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
+  apply(simp add: mod_pos_pos_trivial toBits_toNat_extend TwosComplement__nonNegative_p_alt_def)
   apply(simp add: toBits_move)
   apply(simp add: TwosComplement__nonNegative_p_def TwosComplement__negative_p_def TwosComplement__sign_def toNat__signExtend_when_negative nat_move)
   apply(rule mod_known, force, force)
@@ -3992,7 +3992,7 @@ proof Isa ullongOfChar_bits
   apply(simp)
   (* done with goal 1 *)
   defer 1
-  apply(simp add: toBits_toNat_extend Divides.mod_pos_pos_trivial)
+  apply(simp add: toBits_toNat_extend mod_pos_pos_trivial)
 end-proof
 
 proof Isa scharOfMathInt__1_Obligation_subtype1
@@ -4061,59 +4061,59 @@ proof Isa sllongOfMathInt__1__obligation_refine_def
 end-proof
 
 proof Isa sshortOfUchar_bits
-  apply(simp add: C__sshortOfUchar_def C__sshortOfMathInt__1__obligation_refine_def C__sshortOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sshortOfUchar_def C__sshortOfMathInt__1__obligation_refine_def C__sshortOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sintOfUchar_bits
-  apply(simp add: C__sintOfUchar_def C__sintOfMathInt__1__obligation_refine_def C__sintOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sintOfUchar_def C__sintOfMathInt__1__obligation_refine_def C__sintOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa slongOfUchar_bits
-  apply(simp add: C__slongOfUchar_def C__slongOfMathInt__1__obligation_refine_def C__slongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__slongOfUchar_def C__slongOfMathInt__1__obligation_refine_def C__slongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sllongOfUchar_bits
-  apply(simp add: C__sllongOfUchar_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sllongOfUchar_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sintOfUshort_bits
-  apply(simp add: C__sintOfUshort_def C__sintOfMathInt__1__obligation_refine_def C__sintOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sintOfUshort_def C__sintOfMathInt__1__obligation_refine_def C__sintOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa slongOfUshort_bits
-  apply(simp add: C__slongOfUshort_def C__slongOfMathInt__1__obligation_refine_def C__slongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__slongOfUshort_def C__slongOfMathInt__1__obligation_refine_def C__slongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sllongOfUshort_bits
-  apply(simp add: C__sllongOfUshort_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sllongOfUshort_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa slongOfUint_bits
-  apply(simp add: C__slongOfUint_def C__slongOfMathInt__1__obligation_refine_def C__slongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__slongOfUint_def C__slongOfMathInt__1__obligation_refine_def C__slongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sllongOfUint_bits
-  apply(simp add: C__sllongOfUint_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sllongOfUint_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sllongOfUlong_bits
-  apply(simp add: C__sllongOfUlong_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sllongOfUlong_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sshortOfChar_bits_unsigned
-  apply(simp add: C__sshortOfChar_def C__plainCharsAreUnsigned_def C__sshortOfMathInt__1__obligation_refine_def C__sshortOfMathInt__1_def  TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sshortOfChar_def C__plainCharsAreUnsigned_def C__sshortOfMathInt__1__obligation_refine_def C__sshortOfMathInt__1_def  TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sintOfChar_bits_unsigned
-  apply(simp add: C__sintOfChar_def C__plainCharsAreUnsigned_def C__sintOfMathInt__1__obligation_refine_def C__sintOfMathInt__1_def  TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sintOfChar_def C__plainCharsAreUnsigned_def C__sintOfMathInt__1__obligation_refine_def C__sintOfMathInt__1_def  TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa slongOfChar_bits_unsigned
-  apply(simp add: C__slongOfChar_def C__plainCharsAreUnsigned_def C__slongOfMathInt__1__obligation_refine_def C__slongOfMathInt__1_def  TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__slongOfChar_def C__plainCharsAreUnsigned_def C__slongOfMathInt__1__obligation_refine_def C__slongOfMathInt__1_def  TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sllongOfChar_bits_unsigned
-  apply(simp add: C__sllongOfChar_def C__plainCharsAreUnsigned_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def  TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def Divides.mod_pos_pos_trivial toBits_toNat_extend)
+  apply(simp add: C__sllongOfChar_def C__plainCharsAreUnsigned_def C__sllongOfMathInt__1__obligation_refine_def C__sllongOfMathInt__1_def  TwosComplement__tcNumber__2__obligation_refine_def TwosComplement__tcNumber__2_def mod_pos_pos_trivial toBits_toNat_extend)
 end-proof
 
 proof Isa sshortOfSchar_bits
@@ -4231,25 +4231,25 @@ end-proof
 proof Isa ucharOfUshort_bit
   apply(simp add: C__ucharOfUshort_def C__ucharOfMathInt__1__obligation_refine_def C__ucharOfMathInt__1_def toNat_mod)
   apply(cut_tac n=8 and bs=bs in toBits_mod_toNat, force, force)
-  apply(simp add: Divides.nat_mod_distrib)
+  apply(simp add: nat_mod_distrib)
 end-proof
 
 proof Isa ucharOfUint_bit
   apply(simp add: C__ucharOfUint_def C__ucharOfMathInt__1__obligation_refine_def C__ucharOfMathInt__1_def toNat_mod)
   apply(cut_tac n=8 and bs=bs in toBits_mod_toNat, force, force)
-  apply(simp add: Divides.nat_mod_distrib)
+  apply(simp add: nat_mod_distrib)
 end-proof
 
 proof Isa ucharOfUlong_bit
   apply(simp add: C__ucharOfUlong_def C__ucharOfMathInt__1__obligation_refine_def C__ucharOfMathInt__1_def)
   apply(cut_tac n=8 and bs=bs in toBits_mod_toNat, force, force)
-  apply(simp add: Divides.nat_mod_distrib)
+  apply(simp add: nat_mod_distrib)
 end-proof
 
 proof Isa ucharOfUllong_bit
   apply(simp add: C__ucharOfUllong_def C__ucharOfMathInt__1__obligation_refine_def C__ucharOfMathInt__1_def)
   apply(cut_tac n=8 and bs=bs in toBits_mod_toNat, force, force)
-  apply(simp add: Divides.nat_mod_distrib)
+  apply(simp add: nat_mod_distrib)
 end-proof
 
 proof Isa ucharOfSshort_bit
@@ -4279,19 +4279,19 @@ end-proof
 proof Isa ushortOfUint_bit
   apply(simp add: C__ushortOfUint_def C__ushortOfMathInt__1__obligation_refine_def C__ushortOfMathInt__1_def)
   apply(cut_tac n=16 and bs=bs in toBits_mod_toNat, force, force)
-  apply(simp add: Divides.nat_mod_distrib)
+  apply(simp add: nat_mod_distrib)
 end-proof
 
 proof Isa ushortOfUlong_bit
   apply(simp add: C__ushortOfUlong_def C__ushortOfMathInt__1__obligation_refine_def C__ushortOfMathInt__1_def)
   apply(cut_tac n=16 and bs=bs in toBits_mod_toNat, force, force)
-  apply(simp add: Divides.nat_mod_distrib)
+  apply(simp add: nat_mod_distrib)
 end-proof
 
 proof Isa ushortOfUllong_bit
   apply(simp add: C__ushortOfUllong_def C__ushortOfMathInt__1__obligation_refine_def C__ushortOfMathInt__1_def)
   apply(cut_tac n=16 and bs=bs in toBits_mod_toNat, force, force)
-  apply(simp add: Divides.nat_mod_distrib)
+  apply(simp add: nat_mod_distrib)
 end-proof
 
 proof Isa ushortOfSint_bit
@@ -4315,13 +4315,13 @@ end-proof
 proof Isa uintOfUlong_bit
   apply(simp add: Conversions2)
   apply(cut_tac n=32 and bs=bs in toBits_mod_toNat)
-  apply(simp_all add: Divides.nat_mod_distrib)
+  apply(simp_all add: nat_mod_distrib)
 end-proof
 
 proof Isa uintOfUllong_bit
   apply(simp add: Conversions2)
   apply(cut_tac n=32 and bs=bs in toBits_mod_toNat)
-  apply(simp_all add: Divides.nat_mod_distrib)
+  apply(simp_all add: nat_mod_distrib)
 end-proof
 
 proof Isa uintOfSlong_bit
@@ -4339,7 +4339,7 @@ end-proof
 proof Isa ulongOfUllong_bit
   apply(simp add: Conversions2)
   apply(cut_tac n=64 and bs=bs in toBits_mod_toNat)
-  apply(simp_all add: Divides.nat_mod_distrib)
+  apply(simp_all add: nat_mod_distrib)
 end-proof
 
 proof Isa ulongOfSllong_bit

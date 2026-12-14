@@ -3,5 +3,7 @@ session "Specware_Library" = "HOL" +
   sessions
     "HOL-Library"
     "HOL-Computational_Algebra"
+    "HOL-Combinatorics"
+  directories "../Base/Isa" "../CGen/Shallow/Isa" "../General/Isa"
   theories
     LibraryAllIsa

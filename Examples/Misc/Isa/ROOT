@@ -3,5 +3,7 @@ session "Specware_Examples_Misc" = "HOL" +
   sessions
     "HOL-Library"
     "HOL-Computational_Algebra"
+    "HOL-Combinatorics"
+  directories "../../../Library/Base/Isa" "../../../Library/Isa"
   theories
     TwoMorphisms_CheckRqmtsC

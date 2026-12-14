@@ -149,7 +149,7 @@ proof Isa push_aux_append
 end-proof
 
 proof Isa pop_Obligation_subtype
-  by (metis List__nonEmpty_p_def Stack__empty_p_empty_stack_p null_rec(2))
+  by (simp add: Stack__empty_p_empty_stack_p [symmetric] List.null_iff)
 end-proof
 
 proof Isa top_Obligation_subtype
@@ -200,11 +200,17 @@ proof Isa length_of_stackToList_non_zero
 end-proof
 
 proof Isa stack_cases
-  apply(case_tac "Stack__stackToList stk")
-  apply (metis Stack__equal_stackToList_empty)
-  apply(simp add: Stack__push_def Stack__listToStack_def)
-  by (metis Function__inverse_f_apply Stack__empty_p_empty_stack_p Stack__stackToList_of_pop 
-            Stack__stackToList_subtype_constr list.sel(3) null_rec(1))
+proof (cases "Stack__stackToList stk")
+  case Nil
+  then show ?thesis by (metis Stack__equal_stackToList_empty)
+next
+  case (Cons a l)
+  have "Stack__push(a, Stack__listToStack l) = stk"
+    using Cons [symmetric]
+    by (simp add: Stack__push_def Stack__listToStack_def Function__f_inverse_apply
+                  Function__inverse_f_apply Stack__stackToList_subtype_constr)
+  then show ?thesis by blast
+qed
 end-proof
 
 proof Isa stack_induction_helper
@@ -223,7 +229,7 @@ proof Isa stack_induction
 end-proof
 
 proof Isa equal_stackToList_empty
-  by (simp add: Stack__empty_stack_p_def[symmetric] null_def[symmetric] Stack__empty_p_empty_stack_p)
+  by (metis Stack__empty_stack_p_def Stack__empty_p_empty_stack_p List.null_iff)
 end-proof
 
 proof Isa pushl_alt_def

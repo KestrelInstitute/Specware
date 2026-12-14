@@ -150,7 +150,7 @@ proof isa Nat__stringToNat__1__obligation_refine_def
   apply (frule Nat__natToString_Obligation_subtype,
          frule_tac Nat__digitToString_singleton, clarsimp)
   apply (simp add: String__explodedStringToNat_def, thin_tac "_ = _")
-  apply (rule_tac t = "(of_char a)::nat" and s = "xa mod 10 + 48" in subst)
+  apply (rule_tac t = "(of_char x)::nat" and s = "xa mod 10 + 48" in subst)
   apply (drule sym, frule Nat__natToString_Obligation_subtype,
          drule Nat__digitToString_Obligation_exhaustive)
   apply (erule disjE, simp only: Nat__digitToString.simps,

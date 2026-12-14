@@ -236,11 +236,11 @@ done
 
 theorem mod_upper_bound_chained:
  "\<lbrakk> (n::int) > 0 ; k \<ge> n - 1 \<rbrakk> \<Longrightarrow> (m::int) mod n \<le> k"
-  by (meson Divides.pos_mod_bound order_trans zle_diff1_eq)
+  by (meson pos_mod_bound order_trans zle_diff1_eq)
 
 theorem mod_lt_chained:
  "\<lbrakk> (n::int) > 0 ; k \<ge> n \<rbrakk> \<Longrightarrow> (m::int) mod n < k"
-  using Euclidean_Division.pos_mod_bound less_le_trans by blast
+  using pos_mod_bound less_le_trans by blast
 
 theorem int_expt [simp]:
   "int (2 ^ (n::nat)) = 2 ^ n"
@@ -249,7 +249,7 @@ theorem int_expt [simp]:
 
 theorem mod_lower_bound_chained:
  "\<lbrakk> (n::int) > 0 ; k \<le> 0\<rbrakk> \<Longrightarrow> k \<le> (m::int) mod n"
-  using Divides.pos_mod_sign order_trans by blast
+  using pos_mod_sign order_trans by blast
 
 theorem mod_minus_dividend [simp]:
   "(m - n) mod (n::int) = m mod n"
@@ -709,7 +709,7 @@ by (simp add: dvd_power_iff)
 
 theorem toInt_mod [simp]:
  "\<lbrakk>length bs \<ge> n\<rbrakk> \<Longrightarrow> TwosComplement__toInt bs mod 2^n = int (toNat bs mod 2^n)"
-  apply(simp add: TwosComplement__toInt_def Divides.zmod_int, auto)
+  apply(simp add: TwosComplement__toInt_def zmod_int, auto)
   apply(rule mod_diff_drop_right)
   apply(cut_tac i="(2::int) ^ length bs" and j="(2::int) ^ n" in SW_Integer.Integer__divides_iff_modF_0, force)
   apply(auto simp add: Power.power_dvd_imp_le)
@@ -1030,16 +1030,7 @@ theorem toInt_suffix:
   apply (simp add: field_simps,
          simp only: of_nat_power[symmetric] of_nat_mult[symmetric] convert_to_nat of_nat_add int_int_eq
                     of_nat_less_iff zle_int)
-  proof -
-  assume "0 < n"
-  assume a1: "n < length bs"
-  have f2: "\<forall>n na. (na::nat) + (n - na) = n \<or> \<not> na \<le> n"
-    by (metis add.commute minus_plus_hack_for_nats)
-  have "n \<le> length bs"
-    using a1 by linarith
-  then show "int (2 ^ length bs) = int (2 ^ n) + int (2 ^ n * (2 ^ (length bs - n) - Suc 0))"
-    using f2 by (metis (no_types) Suc_pred mult_Suc_right nat_zero_less_power_iff neq0_conv of_nat_add power_add zero_neq_numeral)
-qed
+  by (simp add: power_add [symmetric])
 
 
 theorem div_le_dividend_rule:
@@ -1048,7 +1039,7 @@ theorem div_le_dividend_rule:
 
 theorem zdiv_le_dividend:
   "\<lbrakk> m \<ge> 0 ; n > 0\<rbrakk> \<Longrightarrow> (m::int) div n \<le> m"
-  apply(cut_tac a=m and b'=1 and b=n in Divides.zdiv_mono2)
+  apply(cut_tac a=m and b'=1 and b=n in zdiv_mono2)
   apply(force, force, force)
   apply(simp)
   done

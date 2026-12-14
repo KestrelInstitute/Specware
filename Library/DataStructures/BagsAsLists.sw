@@ -197,49 +197,34 @@ proof Isa List__permutesTo_p_equiv
 end-proof
 
 proof Isa Bag__bagin_p_Obligation_subtype
-  by (simp_all add: List__permutesTo_p_def perm_set_eq)
+  unfolding List__permutesTo_p_def by (auto dest: mset_eq_setD)
 end-proof
 
 proof Isa Bag__occs_Obligation_subtype
-  apply (simp add: List__permutesTo_p_def)
-  apply (induct m n rule: perm.induct)
-  by auto
+proof -
+  have occ: "List__occs(x, l) = count (mset l) x" for l
+    by (induct l) auto
+  assume "List__permutesTo_p(m, n)"
+  then show ?thesis by (simp add: occ List__permutesTo_p_def)
+qed
 end-proof
 
 proof Isa contained?_perm_eq_left
-  apply (simp add: List__permutesTo_p_def)
-  apply (induct l1 l2 arbitrary: l3 rule: perm.induct)
-  apply (simp_all add: remove1_commute)
-  proof -
-    fix y x l l3
-    show "(y \<in> set l3 \<and>
-        x \<in> set (remove1 y l3) \<and> Bag__contained_p (l, remove1 y (remove1 x l3))) =
-       (x \<in> set l3 \<and>
-        y \<in> set (remove1 x l3) \<and> Bag__contained_p (l, remove1 y (remove1 x l3)))"
-    apply (cases "x=y")
-    by auto
-  qed
+proof -
+  have cont: "Bag__contained_p(l1, l2) = (mset l1 \<subseteq># mset l2)" for l1 l2 :: "'a list"
+    by (induct l1 arbitrary: l2) (auto simp add: insert_subset_eq_iff)
+  assume "List__permutesTo_p(l1, l2)"
+  then show ?thesis by (simp add: cont List__permutesTo_p_def)
+qed
 end-proof
 
 proof Isa contained?_perm_eq_right
-  apply (induct l3 arbitrary: l1 l2)
-  apply (simp_all add: List__permutesTo_p_def)
-  proof -
-    fix a::"'a"
-    fix l3::"'a list"
-    fix l1::"'a list"
-    fix l2::"'a list"
-    assume indH:
-      "(\<And> l1 l2.
-        l1 <~~> l2 ==> Bag__contained_p (l3, l1) = Bag__contained_p (l3, l2))"
-    assume perm12: "l1 <~~> l2"
-    show "(a \<in> set l1 \<and> Bag__contained_p (l3, remove1 a l1)) =
-          (a \<in> set l2 \<and> Bag__contained_p (l3, remove1 a l2))"
-      apply (rule subst[OF perm_set_eq[OF perm12]])
-      apply (rule subst[OF indH, of "remove1 a l1"])
-      apply (simp_all add: perm_remove_perm[OF perm12])
-    done
-  qed
+proof -
+  have cont: "Bag__contained_p(l1, l2) = (mset l1 \<subseteq># mset l2)" for l1 l2 :: "'a list"
+    by (induct l1 arbitrary: l2) (auto simp add: insert_subset_eq_iff)
+  assume "List__permutesTo_p(l1, l2)"
+  then show ?thesis by (simp add: cont List__permutesTo_p_def)
+qed
 end-proof
 
 proof Isa Bag__subbag_Obligation_subtype

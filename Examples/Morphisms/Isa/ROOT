@@ -3,5 +3,7 @@ session "Specware_Examples_Morphisms" = "HOL" +
   sessions
     "HOL-Library"
     "HOL-Computational_Algebra"
+    "HOL-Combinatorics"
+  directories "../../../Library/Base/Isa" "../../../Library/Isa"
   theories
     Double_M Double2_M Double3_M

@@ -1733,7 +1733,7 @@ theorem uptoL_loop_move_accumulator_helper:
   defer
   apply(simp add: uptoL_loop_base_case)
   apply(auto simp  del: uptoL_loop.simps)
-   by (metis (hide_lams, no_types) Cons_eq_appendI append_assoc self_append_conv2 uptoL_loop_opener)
+   by (metis (opaque_lifting, no_types) Cons_eq_appendI append_assoc self_append_conv2 uptoL_loop_opener)
 end-proof
 
 proof Isa hook2b

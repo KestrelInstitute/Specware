@@ -3,5 +3,6 @@ session "Specware_Library_Base" = "HOL" +
   sessions
     "HOL-Library"
     "HOL-Computational_Algebra"
+    "HOL-Combinatorics"
   theories
     All
