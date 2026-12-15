@@ -350,15 +350,16 @@ proof Isa BagsAsMaps__bag_insertion_commutativity
 end-proof
 
 proof Isa BagsAsMaps__e_fsl_bsl_Obligation_subtype
-  apply(auto simp add: Map__foldable_p__stp_def)
-  apply(rule Map__map_equality)
-  apply(simp add: Map__update Map__remove)
-  apply(rule Map__map_equality)
-  apply(simp add: Map__update Map__remove)
-  apply(rule Map__map_equality)
-  apply(simp add: Map__update Map__remove)
-  apply(rule Map__map_equality)
-  apply(simp add: Map__update Map__remove)
+  apply (simp only: Map__foldable_p__stp_def split_def Let_def fst_conv snd_conv,
+         intro allI impI, elim conjE)
+  subgoal for key1 val1 key2 val2 accval
+    apply (simp only: of_nat_eq_0_iff nat_int)
+    apply (cases "min (BagsAsMaps__occs (key1, b1)) val1 = 0";
+           cases "min (BagsAsMaps__occs (key2, b1)) val2 = 0";
+           simp only: if_True if_False;
+           rule Map__map_equality; simp add: Map__update Map__remove)
+    done
+  done
 end-proof
 
 
