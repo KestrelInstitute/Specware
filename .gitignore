@@ -6,3 +6,4 @@
 *.fasl
 *~
 .DS_Store
+*.thy
