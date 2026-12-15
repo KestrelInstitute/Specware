@@ -2730,7 +2730,7 @@ proof Isa unzip3__stp_Obligation_subtype
          rule_tac x="map (fst o snd) y" in exI, auto,
          rule_tac x="map (snd o snd) y" in exI,
          auto simp add: List__zip3_alt list_all_iff)
-  apply (induct_tac y, simp_all)
+  by (metis map_map zip_map_fst_snd)
 end-proof
 
 proof Isa unzip3_Obligation_subtype
@@ -2860,7 +2860,7 @@ proof Isa map3_subtype_constr
 end-proof
 
 proof Isa map__def
-by (rule sym, auto simp add: list_eq_iff_nth_eq  List__list_nth_if)
+by (metis List__list_if List__list_map)
 end-proof
 
 (******************************************* OLD PROOF *******************
@@ -4798,7 +4798,7 @@ proof -
  hence M: "\_foralli. i mem POSs = List__sublistAt_p (subl, i, supl)"
   by auto
  assume "\_not null POSs"
- hence "hd POSs mem POSs" by (auto simp: List.null_iff)
+ hence "hd POSs mem POSs" by auto
  with M have "List__sublistAt_p (subl, hd POSs, supl)" by auto
  then obtain pre and post
   where "pre @ subl @ post = supl" and "length pre = hd POSs"
@@ -4824,7 +4824,7 @@ proof -
  hence M: "\<forall>i. i mem POSs = List__sublistAt_p (subl, i, supl)"
   by auto
  assume "\_not null POSs"
- hence "last POSs mem POSs" by (auto simp: List.null_iff)
+ hence "last POSs mem POSs" by auto
  with M have "List__sublistAt_p (subl, last POSs, supl)" by auto
  then obtain pre and post
   where "pre @ subl @ post = supl" and "length pre = last POSs"
@@ -4852,7 +4852,7 @@ proof Isa splitAtLeftmost_subtype_constr
          drule_tac x=x2 in spec, erule mp)
   apply (auto simp add: List__leftmostPositionSuchThat_def Let_def
               split: if_splits)
-  apply ((simp add: List.null_iff)?, drule hd_in_set)
+  apply ((simp)?, drule hd_in_set)
   apply (erule rev_mp)
   apply (simp (no_asm_simp) add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
@@ -4866,7 +4866,7 @@ proof Isa splitAtRightmost_subtype_constr
          drule_tac x=x2 in spec, erule mp)
   apply (auto simp add: List__rightmostPositionSuchThat_def Let_def
               split: if_splits)
-  apply ((simp add: List.null_iff)?, drule last_in_set)
+  apply ((simp)?, drule last_in_set)
   apply (erule rev_mp)
   apply (simp (no_asm_simp) add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
@@ -4881,7 +4881,7 @@ proof -
   have IF: "(if null POSs then None else Some (hd POSs)) = Some i"
    by (auto simp: List__leftmostPositionSuchThat_def Let_def)
  hence NE: "POSs \<noteq> []" by (cases POSs, auto)
- with IF have I: "i = hd POSs" by (auto simp: List.null_iff)
+ with IF have I: "i = hd POSs" by auto
  with NE have "i mem POSs" by auto
  from POSs_def
   have "POSs = (THE POSs.
@@ -4906,9 +4906,9 @@ proof -
  assume "List__rightmostPositionSuchThat (l, p) = Some i"
  with POSs_def
   have IF: "(if null POSs then None else Some (last POSs)) = Some i"
-   by (auto simp: List__rightmostPositionSuchThat_def Let_def)
+    by (metis (full_types,lifting) List__rightmostPositionSuchThat_def split_conv)
  hence NE: "POSs \<noteq> []" by (cases POSs, auto)
- with IF have I: "i = last POSs" by (auto simp: List.null_iff)
+ with IF have I: "i = last POSs" by auto
  with NE have "i mem POSs" by auto
  from POSs_def
   have "POSs = (THE POSs.
@@ -4928,7 +4928,7 @@ qed
 end-proof
 
 proof Isa findLeftmost_subtype_constr
-  apply (simp add:  List__findLeftmost_def Let_def list_all_iff List.null_iff
+  apply (simp add:  List__findLeftmost_def Let_def list_all_iff
               split: option.split, auto)
   apply (drule hd_in_set, auto)
 end-proof
@@ -4947,7 +4947,7 @@ proof Isa findLeftmostAndPreceding_subtype_constr
               split: if_splits)
   (** first subgoal has a proof similar to one above ***)
   apply (erule_tac bspec, rule nth_mem)
-  apply ((simp add: List.null_iff)?, drule hd_in_set, erule rev_mp)
+  apply ((simp)?, drule hd_in_set, erule rev_mp)
   apply (simp (no_asm_simp) add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
   apply (clarify, drule_tac x="hd x" in spec, simp)
@@ -4963,7 +4963,7 @@ proof Isa findRightmostAndFollowing_subtype_constr
               split: if_splits)
   (** first subgoal has a proof similar to one above ***)
   apply (erule_tac bspec, rule nth_mem)
-  apply ((simp add: List.null_iff)?, drule last_in_set, erule rev_mp)
+  apply ((simp)?, drule last_in_set, erule rev_mp)
   apply (simp (no_asm_simp) add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
   apply (clarify, drule_tac x="last x" in spec, simp)
@@ -4972,75 +4972,19 @@ proof Isa findRightmostAndFollowing_subtype_constr
 end-proof
 
 proof Isa findLeftmostAndPreceding_Obligation_subtype
-proof -
- define POSs where "POSs = List__positionsSuchThat (l, p)"
- assume "List__leftmostPositionSuchThat (l, p) = Some i"
- with POSs_def
-  have IF: "(if null POSs then None else Some (hd POSs)) = Some i"
-   by (auto simp: List__leftmostPositionSuchThat_def Let_def)
- hence NE: "POSs \<noteq> []" by (cases POSs, auto)
- with IF have I: "i = hd POSs" by (auto simp: List.null_iff)
- with NE have "i mem POSs" by auto
- from POSs_def
-  have "POSs = (THE POSs.
-          distinct POSs \<and>
-          List__increasingNats_p POSs \<and>
-          (\<forall>(i::nat). i mem POSs = (i < length l \<and> p (l ! i))))"
-   by (auto simp: List__positionsSuchThat_def)
- with List__positionsSuchThat_Obligation_the
-  have "distinct POSs \<and>
-        List__increasingNats_p POSs \<and>
-        (\<forall>(i::nat). i mem POSs = (i < length l \<and> p (l ! i)))"
-   by (rule eq_the_sat)
- hence "\<forall>i. i mem POSs = (i < length l \<and> p (l ! i))" by auto
- with `i mem POSs` have "i < length l \<and> p (l ! i)" by auto
- thus ?thesis by auto
-qed
+  using List__splitAtLeftmost_Obligation_subtype by blast
 end-proof
 
 proof Isa findLeftmostAndPreceding_Obligation_subtype0
-proof -
- assume "List__leftmostPositionSuchThat (l, p) = Some i"
- with List__findLeftmostAndPreceding_Obligation_subtype
-  have "i < length l" by auto
- thus ?thesis by auto
-qed
+  using List__findLeftmostAndPreceding_Obligation_subtype nat_less_le by blast
 end-proof
 
 proof Isa findRightmostAndFollowing_Obligation_subtype
-proof -
- define POSs where "POSs = List__positionsSuchThat (l, p)"
- assume "List__rightmostPositionSuchThat (l, p) = Some i"
- with POSs_def
-  have IF: "(if null POSs then None else Some (last POSs)) = Some i"
-   by (auto simp: List__rightmostPositionSuchThat_def Let_def)
- hence NE: "POSs \<noteq> []" by (cases POSs, auto)
- with IF have I: "i = last POSs" by (auto simp: List.null_iff)
- with NE have "i mem POSs" by auto
- from POSs_def
-  have "POSs = (THE POSs.
-          distinct POSs \<and>
-          List__increasingNats_p POSs \<and>
-          (\<forall>(i::nat). i mem POSs = (i < length l \<and> p (l ! i))))"
-   by (auto simp: List__positionsSuchThat_def)
- with List__positionsSuchThat_Obligation_the
-  have "distinct POSs \<and>
-        List__increasingNats_p POSs \<and>
-        (\<forall>(i::nat). i mem POSs = (i < length l \<and> p (l ! i)))"
-   by (rule eq_the_sat)
- hence "\<forall>i. i mem POSs = (i < length l \<and> p (l ! i))" by auto
- with `i mem POSs` have "i < length l \<and> p (l ! i)" by auto
- thus ?thesis by auto
-qed
+  using List__splitAtRightmost_Obligation_subtype by blast
 end-proof
 
 proof Isa findRightmostAndFollowing_Obligation_subtype0
-proof -
- assume "List__rightmostPositionSuchThat (l, p) = Some i"
- with List__findRightmostAndFollowing_Obligation_subtype
-  have "i < length l" by auto
- thus ?thesis by auto
-qed
+  by (simp add: List__findRightmostAndFollowing_Obligation_subtype less_or_eq_imp_le)
 end-proof
 
 proof Isa delete_subtype_constr
@@ -5690,7 +5634,7 @@ lemma List__positionsSuchThat_cons1 [simp]:
   apply (subst List__positionsSuchThat_def, simp)
   apply (rule the1I2,
          cut_tac l="l" and p=p in List__positionsSuchThat_Obligation_the,
-         simp, clarsimp simp add: List.member_iff nth_Cons)
+         simp, clarsimp simp add: nth_Cons)
   apply (rule sorted_distinct_set_unique,
          simp_all add: distinct_map image_iff)
   apply (simp add: List__increasingNats_p_def)
@@ -5707,7 +5651,7 @@ lemma List__positionsSuchThat_cons2 [simp]:
   apply (subst List__positionsSuchThat_def, simp)
   apply (rule the1I2,
          cut_tac l="l" and p=p in List__positionsSuchThat_Obligation_the,
-         simp, clarsimp simp add: List.member_iff nth_Cons)
+         simp, clarsimp simp add: nth_Cons)
   apply (rule sorted_distinct_set_unique,
          simp_all add: distinct_map image_iff)
   apply (simp add: List__increasingNats_p_def)
@@ -5716,14 +5660,14 @@ done
 
 lemma List__positionsSuchThat_nil [simp]:
   "List__positionsSuchThat ([], p) = []"
-  by (simp add: List__positionsSuchThat_def List.member_iff,
+  by (simp add: List__positionsSuchThat_def,
       rule the_equality, auto)
 
 lemma List__positionsSuchThat_snoc1 [simp]:
   "\<lbrakk>p x\<rbrakk> \<Longrightarrow>
    List__positionsSuchThat (l@[x], p) = List__positionsSuchThat (l, p) @ [length l]"
   apply (subst List__positionsSuchThat_def, simp)
-  apply (rule the_equality, simp add: List.member_iff nth_append, safe, simp_all)
+  apply (rule the_equality, simp add: nth_append, safe, simp_all)
   apply (simp add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
   apply (rule sorted_distinct_set_unique,
@@ -5734,7 +5678,7 @@ lemma List__positionsSuchThat_snoc2 [simp]:
   "\<lbrakk>\<not> (p x)\<rbrakk> \<Longrightarrow>
    List__positionsSuchThat (l@[x], p) = List__positionsSuchThat (l, p)"
   apply (subst List__positionsSuchThat_def, simp)
-  apply (rule the_equality, simp add: List.member_iff nth_append, safe)
+  apply (rule the_equality, simp add: nth_append, safe)
   apply (simp add: List__positionsSuchThat_def)
   apply (rule the1I2, simp add: List__positionsSuchThat_Obligation_the)
   apply (rule sorted_distinct_set_unique,
@@ -6049,7 +5993,6 @@ lemma List__permutationOf_cons:
 
 ******************************************************************************)
 
-(******************************************************************************)
 end-proof  %% End verbatim block
 % ------------------------------------------------------------------------------
 

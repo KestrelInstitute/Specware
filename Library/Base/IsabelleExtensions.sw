@@ -131,7 +131,6 @@ lemma eq_the_sat:
 "\<lbrakk> \<exists>!x. P x ; y = (THE y. P y)\<rbrakk> \<Longrightarrow> P y"
 by (auto simp: theI')
 
-
 (*************************************************************
 * Something defined via the definite description operator
 * equals anything that satisfies the defining predicate,
@@ -143,7 +142,6 @@ by (auto simp: theI')
 lemma sat_eq_the:
 "\<lbrakk> \<exists>!x. P x ; y = (THE x. P x) ; P z\<rbrakk> \<Longrightarrow> y = z"
 by auto
-
 
 (*************************************************************
 * Isabelle's foldl and foldr functions slightly differ from
@@ -184,7 +182,6 @@ abbreviation (input) mem :: "'a \<Rightarrow> 'a list \<Rightarrow> bool" (infix
 abbreviation filtermap :: "('a \<Rightarrow> 'b option) \<Rightarrow> 'a list \<Rightarrow> 'b list" where
    "filtermap \<equiv>  List.map_filter"
 
-declare map_filter_simps [simp add]
 declare List.null_code [simp add]
 
 (******************************************************************************
@@ -1397,7 +1394,7 @@ lemma divR_def_aux1: "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> (2
   apply (drule mult_left_less_imp_less_pos, simp)+  apply (simp)
   apply (frule_tac a=a in pos_mod_conj, auto)
   (** 3b - b<0 **)
-  defer
+   defer
   apply (subgoal_tac "b*0 > b*k \<and> b*k > b*2", clarify)
   apply (drule mult_left_less_imp_less_neg, simp)+
   apply (simp)
@@ -1439,10 +1436,10 @@ lemma divR_aux3:   "\<lbrakk>j \<noteq> (0::int); i divR j \<noteq> 0\<rbrakk> \
       rule divR_def_aux6, auto,
       rule divR_def_aux6, auto)
 
-lemma divR_aux4:   "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>\<bar>i\<bar> - \<bar>(0::int) * j\<bar>\<bar> \<le> \<bar>j\<bar>\<rbrakk> \<Longrightarrow> i divR j = 0"
+(* lemma divR_aux4:   "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>\<bar>i\<bar> - \<bar>(0::int) * j\<bar>\<bar> \<le> \<bar>j\<bar>\<rbrakk> \<Longrightarrow> i divR j = 0"
   by (simp add: divR_def, cases "0 < i \<or> i = 0",
       auto simp add: neq_iff mod_via_div algebra_simps div_trivial)+
-
+*)
 
 lemma divR_aux5a_pos: "\<lbrakk>(0::int) < j; 0 < i; 2 * \<bar>\<bar>i\<bar> - \<bar>x * j\<bar>\<bar> \<le> \<bar>j\<bar>;
                         sign x = sign i * sign j; (2::int) * \<bar>i mod j\<bar> < \<bar>j\<bar>\<rbrakk>
@@ -1673,7 +1670,7 @@ lemma divR_aux6:   "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>\<bar>i\<bar> - \<ba
   by (metis divR_aux5 divR_aux5a divR_aux6a divR_aux6b divR_def)
 
 lemmas divR_def_lemmas =  divR_aux1 divR_aux2 divR_aux3
-                          divR_aux4 divR_aux5 divR_aux6
+                           divR_aux5 divR_aux6
 
 (****************** Some basic facts about divR ***********************)
 
@@ -1723,15 +1720,6 @@ lemma modE_bound: "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrightarrow> i mod
 
 
 (******************** a few simple facts about lists **********************)
-
-lemma nth_tl: "Suc i < length xs \<Longrightarrow> tl xs ! i = xs ! Suc i"
-proof -
- assume "Suc i < length xs"
- hence LE: "Suc i \<le> length xs" by auto
- have "tl xs ! i = drop 1 xs ! i" by (auto simp: drop_Suc)
- also with LE have "\<dots> = xs ! Suc i" by auto
- finally show ?thesis .
-qed
 
 lemma length_1_hd_conv:
 "(length xs = 1) = (xs = [hd xs])"
@@ -2408,7 +2396,7 @@ by (induct k arbitrary: x, auto, subst le_div_geq, simp_all)
 
 lemma mod_eq_iff_int:
 "\<lbrakk>a mod b = (c::int)\<rbrakk> \<Longrightarrow> \<exists>k. a= k*b + c"
-by (rule_tac x="a div b" in exI, drule sym, simp)
+  by (rule_tac x="a div b" in exI, drule sym, simp)
 
 lemma mod_eq_iff_nat:
 "\<lbrakk>a mod b = (c::nat)\<rbrakk> \<Longrightarrow> \<exists>k. a= k*b + c"
@@ -2470,14 +2458,6 @@ lemma mod_sub_eq:
   "\<lbrakk>prime p; (x::nat) < p; y < p; y \<le> x; (x - y) mod p = 0\<rbrakk> \<Longrightarrow> x = y"
 by auto
 
-(* Unnecessary: Use mod_eq_dvd_iff_nat
-lemma mod_eq_dvd_iff: "\<lbrakk>(y::nat) \<le> x\<rbrakk> \<Longrightarrow> (x mod p = y mod p) =  (p dvd x - y)"
-apply (auto simp add: dvd_def)
-apply (drule nat_mod_eq_lemma, auto)
-apply (rule_tac t=x and s="p * k + y" in subst, auto)
-done
-*)
-
 lemma mod_square_0:
    "\<lbrakk>prime p; (x::nat) < p;  x\<^sup>2 mod p = 0\<rbrakk> \<Longrightarrow> x=0"
 by (simp add: power2_eq_square  dvd_eq_mod_eq_0 [symmetric] prime_dvd_mult_nat,
@@ -2487,17 +2467,8 @@ lemma mod_square_eq_aux:
    "\<lbrakk>prime p; (x::nat) < p;  (y::nat) < p; y\<^sup>2 \<le> x\<^sup>2; x\<^sup>2 mod p = y\<^sup>2 mod p\<rbrakk> \<Longrightarrow> x = p - y \<or> x = y"
   apply (auto simp add: mod_eq_dvd_iff_nat, subst mod_add_inv [symmetric], simp+)
   apply (subgoal_tac "p dvd (x+y)*(x-y)", thin_tac "p dvd x\<^sup>2 - y\<^sup>2")
-   apply (metis mod_eq_dvd_diff_nat mod_less power2_nat_le_eq_le prime_dvd_mult_iff
-                dvd_imp_mod_0 le_less_trans mod_if)
-proof -
-  assume a1: "p dvd x\<^sup>2 - y\<^sup>2"
-  have f2: "x\<^sup>2 = (x + y - y) * x"
-    by (simp add: power2_eq_square)
-  have "y * x + y * y = (x + y) * y"
-    by (simp add: distrib_left mult.commute)
-  then show "p dvd (x + y) * (x - y)"
-    by (metis a1 diff_diff_add diff_mult_distrib diff_mult_distrib2 f2 power2_eq_square)
-qed
+  apply (simp add: nat_dvd_not_less prime_dvd_mult_iff)
+  by (simp add: Groups.mult_ac(2) distrib_left power2_eq_square right_diff_distrib')
 
 lemma mod_square_eq:
    "\<lbrakk>prime p; (x::nat) < p;  (y::nat) < p;  x\<^sup>2 mod p = y\<^sup>2 mod p\<rbrakk> \<Longrightarrow> x = p - y \<or> x = y"
@@ -2541,9 +2512,6 @@ done
 lemma mod_sub_small [simp]:
   "\<lbrakk>prime (p::nat); 0 < x; x < p\<rbrakk> \<Longrightarrow> (p - x) mod p = p - x"
 by simp
-
-
-
 
 lemma mod_bound_self [simp]:
  "\<lbrakk>prime (p::nat)\<rbrakk> \<Longrightarrow> y mod p \<le> y"
@@ -2727,7 +2695,7 @@ proof -
     fix i assume "0 \<le> i \<and> i \<le> z \<and> (\<exists>k. i = x + k * (z+1))"
     then obtain k where "0 \<le> i" "i \<le> z" "i = x + k * (z+1)" by auto
     then show "i = x mod (z+1)"
-      by (metis mod_mult_self3 mod_pos_pos_trivial add.commute zle_add1_eq_le le_imp_0_less add1_zle_eq order.strict_iff_not linorder_not_le zless_add1_eq)
+      by (metis less_add_one mod_mult_self1 order_le_less_trans zmod_trivial_iff)
   qed
 qed
 
@@ -2746,12 +2714,9 @@ declare numsimps [simp add]
  * NEW LEMMAS -- MOVED FROM FiniteMap.thy
  ***********************************************************************)
 
-(** move to IsabelleExtensions ***)
-
 lemma unique_singleton2:   "(\<exists>!x. P = {x}) = (\<exists>!x. x \<in> P)"
   by (simp add: unique_singleton [symmetric],
       auto simp add: set_eq_iff singleton_iff)
-
 
 lemma list_singleton_set:  "\<lbrakk>distinct l; l = [x] \<rbrakk> \<Longrightarrow> x \<in> set l"
    by auto
@@ -3036,20 +3001,6 @@ lemmas GreatestM_natI = GreatestM_nat_lemma [THEN conjunct1]
 lemma GreatestM_nat_le: "P x \<Longrightarrow> \<forall>y. P y \<longrightarrow> m y < b \<Longrightarrow> m x \<le> m (GreatestM m P)"
   for m :: "'a \<Rightarrow> nat"
   by (blast dest: GreatestM_nat_lemma [THEN conjunct2, THEN spec, of P])
-
-
-text \<open>\<^medskip> Specialization to \<open>GREATEST\<close>.\<close>
-
-(*
-lemma GreatestI: "P k \<Longrightarrow> \<forall>y. P y \<longrightarrow> y < b \<Longrightarrow> P (GREATEST x. P x)"
-  for k :: nat
-  by (metis GreatestI_nat le_less)
-
-lemma Greatest_le: "P x \<Longrightarrow> \<forall>y. P y \<longrightarrow> y < b \<Longrightarrow> x \<le> (GREATEST x. P x)"
-  for x :: nat
-  by (metis Greatest_le_nat le_less)
-*)
-
 end-proof
 
 end-spec
