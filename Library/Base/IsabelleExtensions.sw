@@ -85,19 +85,11 @@ theorem singleton_set [simp]:
  *  A bit more logic
  ******************************************************************************)
 
-lemma disj_serial: "(P \<or> Q) \<Longrightarrow>  (P \<or> (\<not>P \<and> Q))"
-    by blast
 
-lemma conj_all: "\<lbrakk>P x; \<forall>x. P x  \<longrightarrow> Q x\<rbrakk> \<Longrightarrow> Q x"
-  by (drule spec, auto)
 
 lemmas conj_imp = imp_conj_iff
 
-lemma conj_cong_simp:  "((P \<and> Q) = (P \<and> Q')) = (P \<longrightarrow> Q = Q')"
- by auto
 
-lemma conj_cong_simp2:  "((P \<and> Q) = (Q' \<and> P)) = (P \<longrightarrow> Q = Q')"
- by auto
 (*************************************************************
 * If a predicate has a unique solution, the definite and
 * indefinite description operators coincide.
@@ -136,9 +128,6 @@ by (auto simp: theI')
 * description operator.
 *************************************************************)
 
-lemma sat_eq_the:
-"\<lbrakk> \<exists>!x. P x ; y = (THE x. P x) ; P z\<rbrakk> \<Longrightarrow> y = z"
-by auto
 
 (*************************************************************
 * Isabelle's foldl and foldr functions slightly differ from
@@ -303,9 +292,6 @@ lemma defined_on_simp_set:
   "defined_on f A B = (\<forall>x\<in>A. f x \<in> B)"
   by (auto simp add: defined_on_def image_def subset_eq)
 
-lemma defined_on_simp:
-  "defined_on f A B = (\<forall>x. x \<in> A \<longrightarrow> f x \<in> B)"
-  by (auto simp add: defined_on_simp_set Ball_def)
 
 lemma defined_on_UNIV [simp]:
   "defined_on f A UNIV"
@@ -313,12 +299,6 @@ lemma defined_on_UNIV [simp]:
 
 
 
-lemma inv_on_unique:
-  "\<lbrakk>bij_on f P UNIV\<rbrakk> \<Longrightarrow> \<exists>!(x::'a). x\<in>P \<and> f x = (y::'b)"
-  apply(auto simp add:
-        bij_on_def surj_on_def Ball_def Bex_def inj_on_def)
-  apply(rotate_tac -1, drule_tac x="y" in spec, auto)
-done
 
 lemma inv_on_mem:
    "\<lbrakk>y \<in> f ` A\<rbrakk>  \<Longrightarrow> inv_on A f y \<in> A"
@@ -383,9 +363,6 @@ lemma bij_ON_imp_bij_ON_inv:
    "bij_ON f A UNIV \<Longrightarrow> bij_ON (inv_on A f) UNIV A"
   by (simp add: bij_ON_def  surj_on_imp_inj_on_inv inj_on_imp_surj_on_UNIV_inv)
 
-lemma bij_ON_imp_bij_on_inv:
-   "bij_ON f A UNIV \<Longrightarrow> bij_on (inv_on A f) UNIV A"
-  by (simp add: bij_ON_UNIV_bij_on bij_on_imp_bij_on_inv)
 
 (*************************************************************
 * A few insights about characters
@@ -483,9 +460,6 @@ lemma abs_sign_not0 [simp]:      "i \<noteq> 0 \<Longrightarrow> \<bar>sign i\<b
   by (simp add: sign_def)
 lemma abs_sign_0 [simp]:         "i = 0 \<Longrightarrow> \<bar>sign i\<bar> = 0"
   by (simp add: sign_def)
-lemmas abs_sign_lbound = Groups.ordered_ab_group_add_abs_class.abs_ge_zero
-lemma abs_sign_ubound:           "\<bar>sign i\<bar> \<le> 1"
-  by (simp add: sign_def)
 
 lemma sign_abs_simp [simp]:      "sign \<bar>i\<bar> = \<bar>sign i\<bar>"
   by (simp add: sign_def)
@@ -493,47 +467,20 @@ lemma sign_abs_not0 [simp]:      "i \<noteq> 0 \<Longrightarrow>  sign (\<bar>i\
   by simp
 lemma sign_abs_0 [simp]:         "i = 0 \<Longrightarrow>  sign (\<bar>i\<bar>) = 0"
   by simp
-lemma sign_abs_lbound:           "0 \<le> sign (\<bar>i\<bar>)"
-  by simp
-lemma sign_abs_ubound:           "sign (\<bar>i\<bar>) \<le> 1"
-  by (simp add: sign_def)
 
 lemma sign_minus [simp]:         "sign ( -i) = - sign i"
   by (simp add: sign_def)
-lemma sign_sub:                  "\<lbrakk>\<bar>(j::int)\<bar> < \<bar>i\<bar>\<rbrakk> \<Longrightarrow> sign (i - j) = sign i"
-  by (auto simp add: sign_def)
-lemma sign_add:                  "\<lbrakk>\<bar>(j::int)\<bar> < \<bar>i\<bar>\<rbrakk> \<Longrightarrow> sign (i + j) = sign i"
-  by (auto simp add: sign_def)
 
-lemma sign_add_sign       :      "sign (a + sign a) = sign a"
-   by (simp add: sign_def)
 
 lemma sign_mult [simp]:          "sign (i * j) = sign i * sign j"
   apply (auto simp add: sign_def)
 apply (simp add: zero_less_mult_iff)
   by (auto simp add: sign_def zero_less_mult_iff)
 
-lemma sign_div:                  "\<bar>j\<bar> \<le> \<bar>i\<bar> \<Longrightarrow> sign (i div j) = sign i * sign j"
-  apply(auto simp add: sign_def  not_less neq_iff
-                       pos_imp_zdiv_nonneg_iff neg_imp_zdiv_nonneg_iff
-                       pos_imp_zdiv_neg_iff neg_imp_zdiv_neg_iff)
-  apply(cut_tac a=i and a'=j and b=j in zdiv_mono1_neg, auto)
-  apply(cut_tac a=i and a'=0 and b=j in zdiv_mono1, auto)
-  apply(cut_tac a=0 and a'=i and b=j in zdiv_mono1_neg, auto)
-  apply(cut_tac a=j and a'=i and b=j in zdiv_mono1, auto)
-done
 
 (***********************)
 lemma mult_sign_self:            "i \<noteq> 0 \<Longrightarrow> sign i * sign i = 1"
   by (simp add: sign_def)
-lemma mult_sign_0:               "\<lbrakk>(j::int) = 0\<rbrakk>  \<Longrightarrow> sign i * sign j = 0"
-  by simp
-lemma mult_sign_equal:
- "\<lbrakk>(j::int) \<noteq> 0; sign i = sign j\<rbrakk>  \<Longrightarrow> sign i * sign j = 1"
-  by (simp add: sign_def)
-lemma mult_sign_nequal:
- "\<lbrakk>(j::int) \<noteq> 0; i \<noteq> 0; sign i \<noteq> sign j\<rbrakk>  \<Longrightarrow> sign i * sign j = -1"
-  by (auto simp add: neq_iff)
 
 (******************************** ABS *************************************)
 lemma abs_via_sign :             " \<bar>i\<bar> = i * sign i"
@@ -547,13 +494,6 @@ lemma abs_sub :                  "\<lbrakk>(i::int) \<ge> j\<rbrakk> \<Longright
 lemma abs_sub2 :                 "\<lbrakk>(i::int) \<le> j\<rbrakk> \<Longrightarrow>  \<bar>i - j\<bar> = j - i"
   by (simp add: abs_if)
 lemmas abs_mul = Rings.idom_abs_sgn_class.abs_mult
-lemma abs_div :                  "\<bar>(i::int) div j\<bar> = i div j * (sign i * sign j)"
-  apply(auto simp add: sign_def neq_iff)
-  apply(cut_tac a=i and a'=0 and b=j in zdiv_mono1_neg, auto)
-  apply(cut_tac a=i and a'=0 and b=j in zdiv_mono1, auto)
-  apply(cut_tac a=0 and a'=i and b=j in zdiv_mono1_neg, auto)
-  apply(cut_tac a=0 and a'=i and b=j in zdiv_mono1, auto)
-done
 (********************** DIVIDES ******************************************)
 
 definition zdvd:: "int \<Rightarrow> int \<Rightarrow> bool"    (infixl "zdvd" 70)
@@ -574,8 +514,6 @@ by (metis mod_eq_0_iff_dvd mod_mult_right_eq)
 
 lemmas even_suc_imp_not_even = Parity.semiring_parity_class.even_plus_one_iff
 
-lemma even_imp_suc_not_even:      "(\<not>(2 dvd ((a::int) + 1))) = (2 dvd a)"
-  by arith
 
 lemma odd_le_even_imp_less:       "\<lbrakk>(2::int) dvd x; \<not> 2 dvd y; y \<le> x\<rbrakk> \<Longrightarrow> y < x"
   by (rule classical, simp add: not_less)
@@ -586,15 +524,7 @@ lemma odd_le_even_imp_less:       "\<lbrakk>(2::int) dvd x; \<not> 2 dvd y; y \<
 
 lemmas div_pos_unique = Euclidean_Rings.int_div_pos_eq
 lemmas div_neg_unique = Euclidean_Rings.int_div_neg_eq
-lemma div_pos_unique1:            "\<lbrakk>a = b*q - r; (0::int)<r; r<b\<rbrakk> \<Longrightarrow> a div b = q - 1"
-  by (cut_tac a="b*q - r" and b=b and q="q - 1" and r="b - r" in div_pos_unique,
-      auto, simp add: algebra_simps)
-lemma div_neg_unique1:            "\<lbrakk>a = b*q - r; (0::int)>r; r>b\<rbrakk> \<Longrightarrow> a div b = q - 1"
-  by (cut_tac a="b*q - r" and b=b and q="q - 1" and r="b - r" in div_neg_unique,
-      auto, simp add: algebra_simps)
 
-lemmas mod_pos_unique = Euclidean_Rings.int_mod_pos_eq
-lemmas mod_neg_unique = Euclidean_Rings.int_mod_neg_eq
 
 lemma mod_div_eq:                 "(a::int) = b * (a div b) + (a mod b)"
   by (simp add: mult_div_mod_eq [symmetric])
@@ -705,8 +635,6 @@ lemmas div_bounds =
 
 lemma div_bounds_neq:     "\<lbrakk>(0::int) \<noteq> j\<rbrakk> \<Longrightarrow> i \<noteq> j + j * (i div j)"
   by (auto simp add: div_bounds neq_iff)
-lemma div_bounds_neq2:    "\<lbrakk>(0::int) \<noteq> j\<rbrakk> \<Longrightarrow> (i = j + j * (i div j)) = False"
-  by(simp add: div_bounds_neq)
 
 lemma mod_bound [simp]: "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrightarrow> j \<noteq> i mod j"
   by (auto simp add: neq_iff)
@@ -726,27 +654,9 @@ lemma zdiv_zminus1_if_not_dvd:  "\<lbrakk>b \<noteq> (0::int);\<not>(b dvd a)\<r
    by (simp add: zdiv_zminus1_eq_if dvd_eq_mod_eq_0)
 lemma zdiv_zminus2_if_dvd:      "\<lbrakk>b \<noteq> (0::int); b dvd a\<rbrakk> \<Longrightarrow> a div (-b) = - (a div b)"
    by (simp add: zdiv_zminus2_eq_if dvd_eq_mod_eq_0)
-lemma zdiv_zminus2_if_not_dvd:  "\<lbrakk>b \<noteq> (0::int);\<not>(b dvd a)\<rbrakk> \<Longrightarrow> a div (-b) = -(a div b) - 1"
-   by (simp add: zdiv_zminus2_eq_if dvd_eq_mod_eq_0)
 
-lemma zmod_zminus1_if_dvd:      "\<lbrakk>b \<noteq> (0::int); b dvd a\<rbrakk> \<Longrightarrow> (-a) mod b = 0"
-   by (simp add: zmod_zminus1_eq_if dvd_eq_mod_eq_0)
-lemma zmod_zminus1_if_not_dvd:  "\<lbrakk>b \<noteq> (0::int);\<not>(b dvd a)\<rbrakk> \<Longrightarrow> (-a) mod b = b -(a mod b)"
-   by (simp add: zmod_zminus1_eq_if dvd_eq_mod_eq_0)
-lemma zmod_zminus2_if_dvd:      "\<lbrakk>b \<noteq> (0::int); b dvd a\<rbrakk> \<Longrightarrow> a mod (-b) = 0"
-   by (simp add: zmod_zminus2_eq_if dvd_eq_mod_eq_0)
-lemma zmod_zminus2_if_not_dvd:  "\<lbrakk>b \<noteq> (0::int);\<not>(b dvd a)\<rbrakk> \<Longrightarrow> a mod (-b) = (a mod b) - b"
-   by (simp add: zmod_zminus2_eq_if dvd_eq_mod_eq_0)
 
-lemma abs_div_zminus1: "\<lbrakk>(b::int) \<noteq> 0\<rbrakk>
-                        \<Longrightarrow> \<bar>-a div b\<bar> = (if a mod b = 0 then \<bar>a div b\<bar>
-                                                         else \<bar>a div b + 1\<bar>)"
-  by (auto simp add: neq_iff zdiv_zminus1_eq_if)
 
-lemma abs_div_zminus2: "\<lbrakk>(b::int) \<noteq> 0\<rbrakk>
-                        \<Longrightarrow> \<bar>a div -b\<bar> = (if a mod b = 0 then \<bar>a div b\<bar>
-                                                         else \<bar>a div b + 1\<bar>)"
-  by (simp add: abs_div_zminus1 div_minus_right)
 
 lemma abs_mod_zminus1: "\<lbrakk>(b::int) \<noteq> 0\<rbrakk>
                         \<Longrightarrow> \<bar>-a mod b\<bar> = (if a mod b = 0 then 0 else \<bar>b\<bar> - \<bar>a mod b\<bar>)"
@@ -767,15 +677,11 @@ lemma div_is_largest_neg: "\<lbrakk>(j::int) < 0; i \<le> k * j\<rbrakk> \<Longr
 lemma div_exact_le_pos:         "\<lbrakk>0 < (j::int); j dvd i\<rbrakk> \<Longrightarrow> (k \<le> i div j) = (j * k \<le> i)"
   by auto
 
-lemma div_exact_le_neg:         "\<lbrakk>(j::int) < 0; j dvd i\<rbrakk> \<Longrightarrow> (k \<le> i div j) = (i \<le> j * k)"
-  by(cut_tac i="-i" and j="-j" and k=k in div_exact_le_pos, auto)
 
 lemma div_exact_ge_pos:         "\<lbrakk>0 < (j::int); j dvd i\<rbrakk> \<Longrightarrow> (k \<ge> i div j) = (j * k \<ge> i)"
   by (cut_tac i="-i" and j="j" and k="-k" in div_exact_le_pos,
         auto simp add: zdiv_zminus1_if_dvd)
 
-lemma div_exact_ge_neg:         "\<lbrakk>(j::int) < 0; j dvd i\<rbrakk> \<Longrightarrow> (k \<ge> i div j) = (i \<ge> j * k)"
-  by(cut_tac i="-i" and j="-j" and k=k in div_exact_ge_pos, auto)
 
 lemma div_le_pos:         "\<lbrakk>0 < (j::int)\<rbrakk> \<Longrightarrow> (k \<le> i div j) = (j * k \<le> i)"
   apply (auto simp add: div_is_largest_pos algebra_simps)
@@ -837,32 +743,12 @@ lemma zdiv_abs2_if_dvd:
   * There is no simple way to phrase the following lemmas     *
   * correctly, so they are probably useless                   *
   ************************************************************)
-lemma zdiv_abs1_if_not_dvd:
-  "\<lbrakk>b \<noteq> (0::int);\<not>(b dvd a)\<rbrakk> \<Longrightarrow> \<bar>a\<bar> div b =  sign a * (a div b) + sign (a -\<bar>a\<bar>)"
-  by (auto simp add: abs_if zdiv_zminus1_if_not_dvd not_less le_less)
 
-lemma zdiv_abs2_if_not_dvd:
-  "\<lbrakk>b \<noteq> (0::int);\<not>(b dvd a)\<rbrakk> \<Longrightarrow> a div \<bar>b\<bar> =  sign b * (a div b) + sign (b -\<bar>b\<bar>)"
-  by (auto simp add: abs_if zdiv_zminus2_if_not_dvd not_less le_less)
 
 lemma div_abs_sign:             "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> 0 \<le> \<bar>a\<bar> div \<bar>b\<bar>"
   by(simp add: div_signs_eq)
-lemma div_abs_sign_pos:         "\<lbrakk>(b::int) \<noteq> 0\<rbrakk> \<Longrightarrow> 0 < \<bar>a\<bar> div \<bar>b\<bar> = (\<bar>b\<bar> \<le> \<bar>a\<bar>)"
-  by (simp add:div_signs_eq)
 
-lemma div_abs1_sign:            "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> 0 \<le> a div \<bar>b\<bar> = (0 \<le> a)"
-  by(simp add: div_signs_eq)
-lemma div_abs1_sign_neg:        "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> a div \<bar>b\<bar> < 0 = (a < 0)"
-  by(simp add: div_signs_eq)
-lemma div_abs1_sign_pos:        "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> 0 < a div \<bar>b\<bar> = (\<bar>b\<bar> \<le> a)"
-  by(simp add: div_signs_eq)
 
-lemma div_abs2_sign:            "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> 0 \<le> \<bar>a\<bar> div b = (0 \<le> b \<or> a = 0)"
-  by (auto simp add: div_signs_eq neq_iff)
-lemma div_abs2_sign_neg:        "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> \<bar>a\<bar> div b < 0 = (b < 0 \<and> a \<noteq> 0)"
-  by (auto simp add: div_signs_eq neq_iff)
-lemma div_abs2_sign_pos:        "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> 0 < \<bar>a\<bar> div b = (0 \<le> b \<and> b \<le> \<bar>a\<bar>)"
-  by (auto simp add: div_signs_eq neq_iff)
 
 lemma div_abs_unique:
   "\<lbrakk>(0::int) \<noteq> b; a = b*q + r; 0\<le>r; r<\<bar>b\<bar> \<rbrakk>  \<Longrightarrow> (a div \<bar>b\<bar>) * sign b = q"
@@ -945,16 +831,12 @@ lemma zgcd_zdvd2 [iff]:          "zgcd(m,n) dvd n"
 lemma zgcd_greatest_iff:         "k dvd zgcd(m,n) = (k dvd m \<and> k dvd n)"
 by (metis gcd_greatest_iff zgcd_specware_def)
 
-lemma zgcd_zmult_distrib2:       "0 \<le> k \<Longrightarrow> k * zgcd(m,n) = zgcd(k*m,k*n)"
-  by (metis abs_of_nonneg gcd_mult_distrib_int zgcd_specware_def)
 
 lemma zgcd_zminus [simp]:        "zgcd(-m,n) = zgcd (m,n)"
   by (simp add: zgcd_def)
 lemma zgcd_zminus2 [simp]:       "zgcd(m,-n) = zgcd (m,n)"
   by (simp add: zgcd_def)
 
-lemma zgcd_zmult_distrib2_abs:   "zgcd (k*m, k*n) = \<bar>k\<bar> * zgcd(m,n)"
-  by (simp add: abs_if zgcd_zmult_distrib2)
 
 lemma zrelprime_zdvd_zmult_aux:  "zgcd(n,k) = 1 \<Longrightarrow> k dvd m * n \<Longrightarrow> 0 \<le> m \<Longrightarrow> k dvd m"
   by (metis (no_types, lifting) dvd_productE dvd_triv_right mult_unit_dvd_iff zgcd_greatest_iff)
@@ -1137,45 +1019,11 @@ definition modE :: "int \<Rightarrow> int \<Rightarrow> int"   (infixl "modE" 70
    "a modE b \<equiv> a mod \<bar>b\<bar>"
 
 
-lemma divT_exa:  "   14 divT  (5::int) =  2  &  14 modT  (5::int) =  4
-  		  & -14 divT  (5::int) = -2  & -14 modT  (5::int) = -4
-  		  &  14 divT (-5::int) = -2  &  14 modT (-5::int) =  4
-  		  & -14 divT (-5::int) =  2  & -14 modT (-5::int) = -4"
-  by (auto simp add: divT_def modT_def zsgn_def)
 
-lemma div_exa:   "   14 div   (5::int) =  2  &  14 mod   (5::int) =  4
-  		  & -14 div   (5::int) = -3  & -14 mod   (5::int) =  1
-  		  &  14 div  (-5::int) = -3  &  14 mod  (-5::int) = -1
-  		  & -14 div  (-5::int) =  2  & -14 mod  (-5::int) = -4"
-  by auto
 
-lemma divC_exa:  "   14 divC  (5::int) =  3  &  14 modC  (5::int) = -1
-  		  & -14 divC  (5::int) = -2  & -14 modC  (5::int) = -4
-  		  &  14 divC (-5::int) = -2  &  14 modC (-5::int) =  4
-  		  & -14 divC (-5::int) =  3  & -14 modC (-5::int) =  1"
-  by (auto simp add: divC_def modC_def divT_def zsgn_def)
 
-lemma divS_exa:  "   14 divS  (5::int) =  3  &  14 modS  (5::int) = -1
-  		  & -14 divS  (5::int) = -3  & -14 modS  (5::int) =  1
-  		  &  14 divS (-5::int) = -3  &  14 modS (-5::int) = -1
-  		  & -14 divS (-5::int) =  3  & -14 modS (-5::int) =  1"
-  by (auto simp add: divS_def modS_def)
 
-lemma divR_exa:  "   14 divR  (5::int) =  3  &  14 modR  (5::int) = -1
-  		  & -14 divR  (5::int) = -3  & -14 modR  (5::int) =  1
-  		  &  14 divR (-5::int) = -3  &  14 modR (-5::int) = -1
-  		  & -14 divR (-5::int) =  3  & -14 modR (-5::int) =  1
-  		  &  11 divR  (2::int) =  6  &  13 divR  (2::int) =  6
-  		  & -11 divR  (2::int) = -6  & -13 divR  (2::int) = -6
-  		  &  11 divR (-2::int) = -6  &  13 divR (-2::int) = -6
-  		  & -11 divR (-2::int) =  6  & -13 divR (-2::int) =  6"
-  by (simp add: divR_def modR_def divS_def next_even_def)
 
-lemma divE_exa:  "   14 divE  (5::int) =  2  &  14 modE  (5::int) =  4
-  		  & -14 divE  (5::int) = -3  & -14 modE  (5::int) =  1
-  		  &  14 divE (-5::int) = -2  &  14 modE (-5::int) =  4
-  		  & -14 divE (-5::int) =  3  & -14 modE (-5::int) =  1"
-  by (auto simp add: divE_def modE_def zsgn_def)
 
 
 (*******************************************************************************
@@ -1199,8 +1047,6 @@ lemma divT_vs_div_else:
 
 lemma divT_pos:                   "\<lbrakk>(0::int) \<le> j; 0 \<le> i\<rbrakk> \<Longrightarrow> i divT j = (i div j)"
   by (simp add: divT_def sign_def neq_iff not_less)
-lemma modT_pos:                   "\<lbrakk>(0::int) \<le> j; 0 \<le> i\<rbrakk> \<Longrightarrow> i modT j = (i mod j)"
-  by (simp add: sign_def modT_def)
 
 lemma modT_0_equals_mod_0:        "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrightarrow> (i modT j = 0) = (i mod j = 0)"
   by (auto simp add: modT_def dvd_eq_mod_eq_0  [symmetric])
@@ -1212,10 +1058,6 @@ lemma modT_alt_def:               "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longr
 
 lemma divT_abs_abs_trivial [simp]: "\<lbrakk>\<bar>a\<bar> < \<bar>b\<bar>\<rbrakk> \<Longrightarrow> a divT b = 0"
   by (simp add: divT_def)
-lemma divT_pos_pos_trivial:        "\<lbrakk>(0::int) < a; a < b\<rbrakk> \<Longrightarrow> a divT b = 0"
-  by simp
-lemma divT_pos_abs_trivial:        "\<lbrakk>(0::int) < a; a < \<bar>b\<bar>\<rbrakk> \<Longrightarrow> a divT b = 0"
-  by simp
 
 lemma divides_iff_modT_0:         "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrightarrow> j dvd i = (i modT j = 0)"
   by (simp add: modT_0_equals_mod_0 dvd_eq_mod_eq_0)
@@ -1223,98 +1065,33 @@ lemma exact_divT:                 "\<lbrakk>(j::int) \<noteq> 0; j dvd i\<rbrakk
   by (simp add: divides_iff_modT_0 modT_alt_def)
 
 (**************************** negation *********************************)
-lemma divT_zminus1:               "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrightarrow> -i divT j = -(i divT j)"
-  by (simp add: divT_def)
-lemma divT_zminus2:               "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrightarrow> i divT -j = -(i divT j)"
-  by (simp add: divT_def)
-lemma modT_zminus1:               "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrightarrow> -i modT j = -(i modT j)"
-  by(simp add: modT_def)
-lemma modT_zminus2:               "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrightarrow> i modT -j = i modT j"
-  by (simp add: modT_def)
 lemma divT_zminus_zminus [simp]:  "(-a) divT (-b) = a divT b"
   by(simp add: divT_def)
 
-lemmas divT_minus =
-      divT_zminus1 divT_zminus2 modT_zminus1 modT_zminus2
 
 (************ monotonicities and signs *************)
 
 lemma divT_pos_pos_le:            "\<lbrakk>(0::int) < b; 0 \<le> a\<rbrakk> \<Longrightarrow>  0 \<le> a divT b"
   by (simp add: divT_pos div_signs)
-lemma divT_pos_pos_le2:           "\<lbrakk>(0::int) < b; -b < a\<rbrakk> \<Longrightarrow>  0 \<le> a divT b"
-  by (cases "0 \<le> a", simp add:divT_pos_pos_le, simp add: not_le divT_def div_signs)
-lemma divT_pos_pos_less:          "\<lbrakk>(0::int) < b; b \<le> a\<rbrakk> \<Longrightarrow>  0 < a divT b"
-  by (simp add: divT_pos div_signs)
-lemma divT_pos_neg_le:            "\<lbrakk>(0::int) < b; a \<le> 0\<rbrakk> \<Longrightarrow>  a divT b \<le> 0"
-  by (cut_tac a="-a" in  divT_pos_pos_le, auto simp add: divT_minus)
-lemma divT_pos_neg_less:          "\<lbrakk>(0::int) < b; a \<le> -b\<rbrakk> \<Longrightarrow>  a divT b < 0"
-  by (cut_tac a="-a" in  divT_pos_pos_less, auto simp add: divT_minus)
-
-lemma divT_neg_pos_le:            "\<lbrakk>b < (0::int); 0 \<le> a\<rbrakk> \<Longrightarrow>  a divT b \<le> 0"
-  by (cut_tac b="-b" in  divT_pos_pos_le, auto simp add: divT_minus)
-lemma divT_neg_pos_le2:           "\<lbrakk>b < (0::int); b < a\<rbrakk> \<Longrightarrow>  a divT b \<le> 0"
-  by (cut_tac b="-b" in  divT_pos_pos_le2, auto simp add: divT_minus)
-lemma divT_neg_pos_less:          "\<lbrakk>b < (0::int); -b \<le> a\<rbrakk> \<Longrightarrow>  a divT b < 0"
-  by (cut_tac b="-b" in  divT_pos_pos_less, auto simp add: divT_minus)
-lemma divT_neg_neg_le:            "\<lbrakk>b < (0::int); a \<le> 0\<rbrakk> \<Longrightarrow>  0 \<le> a divT b"
-  by (cut_tac b="-b" in  divT_pos_neg_le, auto simp add: divT_minus)
-lemma divT_neg_neg_less:          "\<lbrakk>b < (0::int); a \<le> b\<rbrakk> \<Longrightarrow>  0 < a divT b"
-  by (cut_tac b="-b" in  divT_pos_neg_less, auto simp add: divT_minus)
 
 
-lemmas divT_signs =
-      divT_pos_pos_le divT_pos_pos_less
-      divT_pos_neg_le divT_pos_neg_less divT_pos_pos_le2
-      divT_neg_pos_le divT_neg_pos_less divT_neg_pos_le2
-      divT_neg_neg_le divT_neg_neg_less
+
 
 (****************************** bounds *********************************)
 
-lemma divT_pos_up_bound:          "\<lbrakk>(0::int) < j; 0 \<le> i\<rbrakk> \<Longrightarrow> (i divT j) * j \<le> i"
-  by (simp add: divT_pos div_bounds)
-lemma divT_pos_low_bound:         "\<lbrakk>(0::int) < j; 0 \<le> i\<rbrakk> \<Longrightarrow> i - j < (i divT j) * j"
-  by (simp add: divT_pos div_bounds)
-lemma divT_neg_low_bound:         "\<lbrakk>j < (0::int); 0 \<le> i\<rbrakk> \<Longrightarrow> i + j < (i divT j) * j"
-  by (cut_tac i="i" and j="-j" in divT_pos_low_bound, auto simp add: divT_zminus2)
-lemma divT_neg_up_bound:          "\<lbrakk>j < (0::int); 0 \<le> i\<rbrakk> \<Longrightarrow> (i divT j) * j \<le> i"
-  by (cut_tac i="i" and j="-j" in divT_pos_up_bound, auto simp add: divT_zminus2)
 
-lemma divT_pos_neg_up_bound:      "\<lbrakk>(0::int) < j; i < 0\<rbrakk> \<Longrightarrow> (i divT j) * j < i + j"
-  by (cut_tac i="-i" and j=j in divT_pos_low_bound, auto simp add: divT_zminus1)
-lemma divT_pos_neg_low_bound:     "\<lbrakk>(0::int) < j; i < 0\<rbrakk> \<Longrightarrow> i \<le> (i divT j) * j"
-  by (cut_tac i="-i" and j=j in divT_pos_up_bound, auto simp add: divT_zminus1)
-lemma divT_neg_neg_up_bound:      "\<lbrakk>j < (0::int); i < 0\<rbrakk> \<Longrightarrow> (i divT j) * j < i - j"
-  by (cut_tac i="-i" and j="j" in divT_neg_low_bound, auto simp add: divT_zminus1)
-lemma divT_neg_neg_low_bound:     "\<lbrakk>j < (0::int); i < 0\<rbrakk> \<Longrightarrow> i \<le> (i divT j) * j"
-  by (cut_tac i="-i" and j="j" in divT_neg_up_bound, auto simp add: divT_zminus1)
 
-lemmas divT_bounds =
-     divT_pos_up_bound      divT_pos_low_bound
-     divT_neg_up_bound      divT_neg_low_bound
-     divT_pos_neg_up_bound  divT_pos_neg_low_bound
-     divT_neg_neg_up_bound  divT_neg_neg_low_bound
 
 (**************** Operations + * abs ***********************)
 
-lemma sign_divT:
-   "\<lbrakk>b \<noteq> (0::int); a divT b \<noteq> 0\<rbrakk> \<Longrightarrow> sign (a divT b) = sign a * sign b"
-  by (simp add: divT_def, frule_tac a=a in div_abs_sign, simp)
 
 lemma divT_abs:                   "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> \<bar>a\<bar> divT \<bar>b\<bar> = \<bar>a divT b\<bar>"
   by (auto simp add: divT_def abs_mult div_abs_sign)
-lemma modT_abs:                   "\<lbrakk>(b::int) \<noteq> 0\<rbrakk> \<Longrightarrow> \<bar>a\<bar> modT \<bar>b\<bar> = \<bar>a modT b\<bar>"
-  by (simp add: modT_def abs_mult)
 
-lemma divT_is_largest_abs:   "\<lbrakk>(j::int) \<noteq> 0; \<bar>k * j\<bar> \<le> \<bar>i\<bar>\<rbrakk> \<Longrightarrow> \<bar>k\<bar> \<le> \<bar>i divT j\<bar>"
-  by (simp add: divT_abs [symmetric] divT_pos div_is_largest_pos)
 
 
 (********************************** divC **************************************)
 
-lemma divC_alt_def: "\<lbrakk>(b::int) \<noteq> 0\<rbrakk> \<Longrightarrow> if b dvd a \<or> sign a \<noteq> sign b
-                                           then a divC b = a divT b
-                                           else a divC b = (a divT b) + 1"
- by(auto simp add: divC_def divT_is_div_if_dvd divT_is_div_if_eqsign  divT_vs_div_else)
 
 lemma divC_zminus_zminus [simp]:  "(-a) divC (-b) = a divC b"
   by (simp add: divC_def)
@@ -1383,8 +1160,6 @@ lemma divR_def_aux1: "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> (2
          mult_strict_right_mono not_less zero_less_numeral)
   by (metis mult.commute mult_less_cancel_left mult_strict_right_mono neg_mod_conj not_less_iff_gr_or_eq zero_less_numeral)
 
-lemma divR_def_aux2: "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> (2*\<bar>a mod b\<bar> \<le> \<bar>b\<bar>) = (2 * \<bar>\<bar>a\<bar> - \<bar>(a div b) * b\<bar>\<bar> \<le> \<bar>b\<bar>)"
-  by(simp add: abs_mod)
 
 lemma divR_def_aux3: "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> (2*\<bar>a mod b\<bar> \<ge> \<bar>b\<bar>) = (2 * \<bar>\<bar>a\<bar> - \<bar>((a div b) + 1) * b\<bar>\<bar> \<le> \<bar>b\<bar>)"
   by (simp add: abs_mod2 [symmetric])
@@ -1682,8 +1457,6 @@ lemma divides_iff_modR_0:      "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrigh
   by (metis abs_of_nonneg divR_def div_eq_if_dvd dvd_def dvd_eq_mod_eq_0 modR_def mult_cancel_right1
             order_le_less right_minus_eq zero_less_abs_iff)
 
-lemma modR_0_equals_mod_0:     "\<lbrakk>(j::int) \<noteq> 0\<rbrakk> \<Longrightarrow> (i modR j = 0) =  (i mod j = 0)"
-  by (simp add: divides_iff_modR_0 dvd_eq_mod_eq_0 [symmetric])
 
 lemma exact_divR:              "\<lbrakk>(j::int) \<noteq> 0; j dvd i\<rbrakk> \<Longrightarrow> i = j * (i divR j)"
   by (simp add: divides_iff_modR_0 modR_def)
@@ -1735,16 +1508,7 @@ lemma length_1_nth_conv:
 
 lemmas length_Suc_conv2 = List.length_Suc_conv_rev
 
-lemma list_all_set_tl:
-  "\<lbrakk>\<forall>x\<in>set l. P x\<rbrakk>
-  \<Longrightarrow> \<forall>x\<in>set (tl l). P x"
-  by (rule ballI, erule bspec, induct l, auto)
 
-lemma list_last_conv:
-"\<lbrakk>length xs = Suc l\<rbrakk>
-  \<Longrightarrow> xs = butlast xs @ [xs!l]"
- by (cut_tac xs=xs in append_butlast_last_id, auto,
-     cut_tac xs=xs in last_conv_nth, auto)
 
 lemma listall_butlast:
  "\<lbrakk>list_all P l\<rbrakk> \<Longrightarrow> list_all P (butlast l)"
@@ -1761,10 +1525,6 @@ lemma list_eq_if_butlast_last_eq:
      l1 = l2"
    by (induct l1 arbitrary: l2 rule: rev_induct, auto)
 
-lemma list_eq_iff_butlast_last_eq:
-   "\<lbrakk>l1 \<noteq> []; l2 \<noteq> []\<rbrakk> \<Longrightarrow>
-    (l1 = l2) = (butlast l1 = butlast l2 \<and> last l1 = last l2)"
-   by (safe, simp add: list_eq_if_butlast_last_eq)
 
 lemma concat_length:
   "\<lbrakk>map length l1 = map length l2\<rbrakk> \<Longrightarrow> length (concat l1) = length (concat l2)"
@@ -1783,17 +1543,7 @@ theorem foldl_mul_assoc1:
   "foldl (*) a (l::nat list) = a * (foldl (*) 1 l)"
  by (cut_tac b=1 in  foldl_mul_assoc, simp)
 
-theorem foldl_nat_mul_assoc:
-  "\<lbrakk>0 \<le> a\<rbrakk> \<Longrightarrow>
-    \<forall>b. foldl (\<lambda>y x. y * nat x) (nat (a*b)) (l::int list)
-    = (nat a) * (foldl (\<lambda>y x. y * nat x) (nat b) l)"
- apply (induct l, auto simp add: mult.assoc nat_mult_distrib)
- by (metis nat_int)
 
-theorem foldl_nat_mul_assoc1:
-  "foldl (\<lambda>y x. y * nat x) a (l::int list) = a * (foldl (\<lambda>y x. y * nat x) 1 l)"
- by (cut_tac a="int a" and l=l in  foldl_nat_mul_assoc, simp,
-     drule_tac x=1 in spec, simp)
 
 (*************************************************************
 *
@@ -1865,24 +1615,14 @@ lemma one_less_m: "(m::nat) \<noteq> m * k ==> m \<noteq> Suc 0 ==> Suc 0 < m"
 lemma one_less_k: "(m::nat) \<noteq> m * k ==> Suc 0 < m * k ==> Suc 0 < k"
   by (cases k, auto)
 
-lemma mult_left_cancel: "(0::nat) < k ==> k * n = k * m ==> n = m"
-  by auto
 
-lemma mn_eq_m_one: "(0::nat) < m ==> m * n = m ==> n = Suc 0"
-  by (cases n, auto)
 
-lemma prod_mn_less_k:
-  "(0::nat) < n ==> 0 < k ==> Suc 0 < m ==> m * n = k ==> n < k"
-  by (induct m, auto)
 
 subsection \<open> Prime list and product \<close>
 
 lemma prod_append: "prod (xs @ ys) = prod xs * prod ys"
   by (induct xs, simp_all add: mult.assoc)
 
-lemma prod_xy_prod:
-  "prod (x # xs) = prod (y # ys) ==> x * prod xs = y * prod ys"
-  by auto
 
 lemma primel_append: "primel (xs @ ys) = (primel xs \<and> primel ys)"
   by (unfold primel_def, auto)
@@ -1893,32 +1633,17 @@ lemma prime_primel: "prime n ==> primel [n] \<and> prod [n] = n"
 lemma prime_nd_one: "prime p ==> \<not> p dvd Suc 0"
   by auto
 
-lemma hd_dvd_prod: "prod (x # xs) = prod ys ==> x dvd (prod ys)"
-  by (metis dvd_mult_left dvd_refl prod.simps(2))
 
-lemma primel_tl: "primel (x # xs) ==> primel xs"
-  by (unfold primel_def, auto)
 
-lemma primel_hd_tl: "(primel (x # xs)) = (prime x \<and> primel xs)"
-  by (unfold primel_def, auto)
 
-lemmas primes_eq = Factorial_Ring.normalization_semidom_class.primes_dvd_imp_eq
 
 lemma primel_one_empty: "primel xs ==> prod xs = Suc 0 ==> xs = []"
   by (metis factors_dvd_prod insert_iff list.exhaust list.set(2) prime_nd_one primel_def)
 
-lemmas prime_g_one = Primes.prime_gt_Suc_0_nat
 
 lemmas prime_g_zero = Primes.prime_gt_0_nat
 
-lemma primel_nempty_g_one:
-  "primel xs \<Longrightarrow> xs \<noteq> [] \<Longrightarrow> Suc 0 < prod xs"
-  apply(induct xs)
-  apply blast
-  by (metis Suc_lessI prime_g_zero primel_def primel_one_empty prod_positive)
 
-lemma primel_prod_gz: "primel xs ==> 0 < prod xs"
-  by (simp add: prime_g_zero primel_def prod_positive)
 
 subsection \<open> Typing \<close>
 
@@ -1939,8 +1664,6 @@ lemma nondec_type_eq [rule_format]: "nondec xs \<longrightarrow> xs = type xs"
          rule_tac y = aa and ys = list in x_less_y_oinsert, simp_all)
   done
 
-lemma oinsert_x_y: "oinsert x (oinsert y l) = oinsert y (oinsert x l)"
-  by (induct l, auto)
 
 subsection \<open> Permutation \<close>
 
@@ -1964,11 +1687,7 @@ lemma perm_primel [rule_format]: "xs <~~> ys ==> primel xs --> primel ys"
 lemma perm_prod: "xs <~~> ys ==> prod xs = prod ys"
   by (simp add: prod_prod_mset)
 
-lemma perm_subst_oinsert: "xs <~~> ys ==> oinsert a xs <~~> oinsert a ys"
-  by (simp add: mset_oinsert)
 
-lemma perm_oinsert: "x # xs <~~> oinsert x xs"
-  by (simp add: mset_oinsert)
 
 lemma perm_type: "xs <~~> type xs"
   by (simp add: mset_type)
@@ -2014,51 +1733,13 @@ lemma nondec_factor_exists:
   "Suc 0 < n ==> \<exists>l. primel l \<and> nondec l \<and> prod l = n"
   by (erule factor_exists [THEN exE], blast intro!: ex_nondec_lemma)
 
-lemma prime_dvd_mult_list [rule_format]:
-    "prime p ==> p dvd (prod xs) --> (\<exists>m. m:set xs \<and> p dvd m)"
-  apply(induct xs)
-  apply auto[1]
-  using prime_dvd_mult_eq_nat by auto
 
-lemma hd_xs_dvd_prod:
-  "primel (x # xs) ==> primel ys ==> prod (x # xs) = prod ys
-    ==> \<exists>m. m \<in> set ys \<and> x dvd m"
-  by (rule prime_dvd_mult_list, simp add: primel_hd_tl, erule hd_dvd_prod)
 
-lemma prime_dvd_eq:
-  "primel (x # xs) ==> primel ys ==> m \<in> set ys ==> x dvd m ==> x = m"
-  by (rule primes_eq, auto simp add: primel_def primel_hd_tl)
 
-lemma hd_xs_eq_prod:
-  "primel (x # xs) ==> primel ys ==> prod (x # xs) = prod ys ==> x \<in> set ys"
-  by (frule hd_xs_dvd_prod, auto, drule prime_dvd_eq, auto)
 
-lemma perm_primel_ex:
-  "primel (x # xs) ==>
-    primel ys ==> prod (x # xs) = prod ys ==> \<exists>l. ys <~~> (x # l)"
-  by (rule exI, rule perm_remove, erule hd_xs_eq_prod, simp_all)
 
-lemma primel_prod_less:
-  "primel (x # xs) ==>
-    primel ys ==> prod (x # xs) = prod ys ==> prod xs < prod ys"
-  by (metis IsabelleExtensions.prod.simps(2) n_less_m_mult_n prime_gt_Suc_0_nat primel_hd_tl
-            primel_prod_gz)
 
-lemma prod_one_empty: "primel xs ==> p * prod xs = p ==> prime p ==> xs = []"
-  by (simp add: primel_one_empty)
 
-lemma uniq_ex_aux:
-  "\<forall>m. m < prod ys --> (\<forall>xs ys. primel xs \<and> primel ys \<and>
-      prod xs = prod ys \<and> prod xs = m --> xs <~~> ys) ==>
-    primel list ==> primel x ==> prod list = prod x ==> prod x < prod ys
-    ==> x <~~> list"
-proof -
-  assume H: "\<forall>m. m < prod ys --> (\<forall>xs ys. primel xs \<and> primel ys \<and>
-               prod xs = prod ys \<and> prod xs = m --> xs <~~> ys)"
-     and "primel list" "primel x" "prod list = prod x" "prod x < prod ys"
-  then show ?thesis
-    by (intro H [rule_format, OF \<open>prod x < prod ys\<close>]) simp
-qed
 
 lemma factor_unique [rule_format]:
   "\<forall>xs ys. primel xs \<and> primel ys \<and> prod xs = prod ys \<and> prod xs = n
@@ -2176,25 +1857,14 @@ locale quotient =
 
 begin
 
-lemma eq_equiv:     "equivp eq"                   by (rule eqv)
-lemma eq_refl:      "reflp eq"                    by (metis eqv equivpE)
-lemma eq_sym:       "symp eq"                     by (metis eqv equivpE)
-lemma eq_trans:     "transp eq"                   by (metis eqv equivpE)
 
 lemma eq_refl_raw:  "eq x x"                      by (metis eqv equivp_reflp)
-lemma eq_sym_raw:   "eq x y \<Longrightarrow> eq y x "           by (metis eqv equivp_symp)
-lemma eq_trans_raw: "eq x y \<Longrightarrow> eq y z \<Longrightarrow> eq x z" by (metis eqv equivp_transp)
 
-lemma eq_ex:        "\<exists>y. eq x y"                  by (metis eq_refl_raw)
 
-lemma eq_class_eq:  "(eq x = eq y) = eq x y"      by (metis eqv equivp_def)
 
 
 (*** Some explicit lemmas about the quotient type *******************)
 
-lemma abs_inv:  "eq (rep (abs x)) x"
-   by (metis quot eq_refl_raw Quotient3_rep_abs)
-lemma abs_inv1: "eq x (rep (abs x))"           by (metis abs_inv eq_sym_raw)
 
 
 lemma abs_inj:  "(abs x = abs y) = eq x y"
@@ -2204,23 +1874,12 @@ lemma rep_inv:  "abs (rep q) = q"              by (metis quot Quotient3_abs_rep)
 lemma rep_inj:  "(rep q = rep p) = (q = p)"    by (metis rep_inv)
 lemma rep_inj2: "eq (rep q) (rep p) = (q = p)" by (metis quot Quotient3_rel_rep)
 
-lemma rep_to_abs: "eq x (rep q) = (q = abs x)"
-  by (metis abs_inj [symmetric] rep_inv)
 
-lemma rep_total:   "\<exists>q. eq x (rep q)"          by (metis abs_inv1)
-lemma rep_type:    "\<exists>x. eq x (rep q)"          by (metis eq_refl_raw)
 
-lemma abs_surj:    "\<exists>x. q = abs x"             by (metis rep_inv)
 
-lemma abs_simp:     "\<lbrakk>\<And>x. P (abs x)\<rbrakk> \<Longrightarrow> P q"    by (metis rep_inv)
-lemma rep_simp:     "\<lbrakk>\<And>x. P x\<rbrakk> \<Longrightarrow> P (rep q)"    by simp
-lemma abs_rep_simp: "\<lbrakk>P q\<rbrakk> \<Longrightarrow> P (abs (rep q))"  by (metis rep_inv)
-lemma rep_abs_simp: "\<lbrakk>\<And>z. eq x z \<Longrightarrow> P z\<rbrakk>
-                      \<Longrightarrow> P (rep (abs x))"       by (metis abs_inv1)
 
 (* Helpful, but probably subsumed by the above  **)
 
-lemma quotE:      "\<exists>z. eq x z   \<and> rep (abs x) = z"  by (metis abs_inv1)
 
 declare abs_inj [simp]
         rep_inj [simp]
@@ -2230,8 +1889,6 @@ declare abs_inj [simp]
 definition qchoose :: "('a => 'c) => 'b => 'c"
 where "qchoose f s = f (rep s)"
 
-lemma qchoose_abs: "[|(\<And> x y. eq x y ==> f x = f y)|] ==> qchoose f (abs z) = f z"
-  by (simp only: qchoose_def abs_inv)
 
 end
 
@@ -2253,14 +1910,6 @@ theorem foldl_int_mul_assoc1:
 (**************************************************************************)
 
 
-lemma numeral_simps:
-  "2 = Suc (Suc 0) \<and>
-   3 = Suc (Suc (Suc 0)) \<and>
-   4 = Suc (Suc (Suc (Suc 0))) \<and>
-   5 = Suc (Suc (Suc (Suc (Suc 0)))) \<and>
-   6 = Suc (Suc (Suc (Suc (Suc (Suc 0))))) \<and>
-   7 = Suc (Suc (Suc (Suc (Suc (Suc (Suc 0))))))"
-by arith
 
 lemma int_div_aux [simp]:
    "int x div 32 = int (x div 32)"
@@ -2273,9 +1922,6 @@ by simp
 lemma div_le_pos_nat:         "\<lbrakk>0 < (j::nat)\<rbrakk> \<Longrightarrow> (k \<le> i div j) = (j * k \<le> i)"
  using div_gt_pos_nat div_gt_pos_nat2 not_less by blast
 
-lemma div_gt_pos_nat3:        "\<lbrakk>0 < (j::nat);  j + j * k  > i\<rbrakk> \<Longrightarrow> k \<ge> i div j"
- by (simp only: mult_Suc_right [symmetric],
-     drule_tac k="Suc k" in  div_gt_pos_nat2, auto)
 
 
 
@@ -2313,65 +1959,14 @@ lemma nat_pred_less_iff_le2 [simp]:
   \<Longrightarrow> (i - Suc 0 < n) = (i \<le> n)"
 by arith
 
-lemma nat_lt_4_cases:
-  "\<lbrakk>(i::nat) < 4\<rbrakk>  \<Longrightarrow>  i=0  \<or> i=1  \<or> i=2  \<or> i=3"
-by arith
-
-lemma nat_lt_8_cases:
-  "\<lbrakk>(i::nat) < 8\<rbrakk> \<Longrightarrow>  i=0  \<or> i=1  \<or> i=2  \<or> i=3  \<or> i=4  \<or> i=5  \<or> i=6  \<or> i=7"
-by arith
-
-lemma nat_lt_24_cases:
-  "\<lbrakk>(i::nat) < 24\<rbrakk>
-   \<Longrightarrow>  i=0  \<or> i=1  \<or> i=2  \<or> i=3  \<or> i=4  \<or> i=5  \<or> i=6  \<or> i=7  \<or> i=8  \<or> i=9
-      \<or> i=10 \<or> i=11 \<or> i=12 \<or> i=13 \<or> i=14 \<or> i=15 \<or> i=16 \<or> i=17 \<or> i=18 \<or> i=19
-      \<or> i=20 \<or> i=21 \<or> i=22 \<or> i=23"
-by arith
-
-lemma nat_lt_16_cases:
-  "\<lbrakk>(i::nat) < 16\<rbrakk>
-   \<Longrightarrow>  i=0  \<or> i=1  \<or> i=2  \<or> i=3  \<or> i=4  \<or> i=5  \<or> i=6  \<or> i=7  \<or> i=8  \<or> i=9
-      \<or> i=10 \<or> i=11 \<or> i=12 \<or> i=13 \<or> i=14 \<or> i=15"
-by arith
 
 
-lemma nat_lt_32_cases:
-  "\<lbrakk>(i::nat) < 32\<rbrakk>
-   \<Longrightarrow>  i=0  \<or> i=1  \<or> i=2  \<or> i=3  \<or> i=4  \<or> i=5  \<or> i=6  \<or> i=7  \<or> i=8  \<or> i=9
-      \<or> i=10 \<or> i=11 \<or> i=12 \<or> i=13 \<or> i=14 \<or> i=15 \<or> i=16 \<or> i=17 \<or> i=18 \<or> i=19
-      \<or> i=20 \<or> i=21 \<or> i=22 \<or> i=23 \<or> i=24 \<or> i=25 \<or> i=26 \<or> i=27 \<or> i=28 \<or> i=29
-      \<or> i=30 \<or> i=31"
-by arith
 
-lemma nat_lt_48_cases:
-  "\<lbrakk>(i::nat) < 48\<rbrakk>
-   \<Longrightarrow>  i=0  \<or> i=1  \<or> i=2  \<or> i=3  \<or> i=4  \<or> i=5  \<or> i=6  \<or> i=7  \<or> i=8  \<or> i=9
-      \<or> i=10 \<or> i=11 \<or> i=12 \<or> i=13 \<or> i=14 \<or> i=15 \<or> i=16 \<or> i=17 \<or> i=18 \<or> i=19
-      \<or> i=20 \<or> i=21 \<or> i=22 \<or> i=23 \<or> i=24 \<or> i=25 \<or> i=26 \<or> i=27 \<or> i=28 \<or> i=29
-      \<or> i=30 \<or> i=31 \<or> i=32 \<or> i=33 \<or> i=34 \<or> i=35 \<or> i=36 \<or> i=37 \<or> i=38 \<or> i=39
-      \<or> i=40 \<or> i=41 \<or> i=42 \<or> i=43 \<or> i=44 \<or> i=45 \<or> i=46 \<or> i=47"
-by arith
 
-lemma nat_lt_56_cases:
-  "\<lbrakk>(i::nat) < 56\<rbrakk>
-   \<Longrightarrow>  i=0  \<or> i=1  \<or> i=2  \<or> i=3  \<or> i=4  \<or> i=5  \<or> i=6  \<or> i=7  \<or> i=8  \<or> i=9
-      \<or> i=10 \<or> i=11 \<or> i=12 \<or> i=13 \<or> i=14 \<or> i=15 \<or> i=16 \<or> i=17 \<or> i=18 \<or> i=19
-      \<or> i=20 \<or> i=21 \<or> i=22 \<or> i=23 \<or> i=24 \<or> i=25 \<or> i=26 \<or> i=27 \<or> i=28 \<or> i=29
-      \<or> i=30 \<or> i=31 \<or> i=32 \<or> i=33 \<or> i=34 \<or> i=35 \<or> i=36 \<or> i=37 \<or> i=38 \<or> i=39
-      \<or> i=40 \<or> i=41 \<or> i=42 \<or> i=43 \<or> i=44 \<or> i=45 \<or> i=46 \<or> i=47 \<or> i=48 \<or> i=49
-      \<or> i=50 \<or> i=51 \<or> i=52 \<or> i=53 \<or> i=54 \<or> i=55"
-by arith
 
-lemma nat_lt_64_cases:
-  "\<lbrakk>(i::nat) < 64\<rbrakk>
-   \<Longrightarrow>  i=0  \<or> i=1  \<or> i=2  \<or> i=3  \<or> i=4  \<or> i=5  \<or> i=6  \<or> i=7  \<or> i=8  \<or> i=9
-      \<or> i=10 \<or> i=11 \<or> i=12 \<or> i=13 \<or> i=14 \<or> i=15 \<or> i=16 \<or> i=17 \<or> i=18 \<or> i=19
-      \<or> i=20 \<or> i=21 \<or> i=22 \<or> i=23 \<or> i=24 \<or> i=25 \<or> i=26 \<or> i=27 \<or> i=28 \<or> i=29
-      \<or> i=30 \<or> i=31 \<or> i=32 \<or> i=33 \<or> i=34 \<or> i=35 \<or> i=36 \<or> i=37 \<or> i=38 \<or> i=39
-      \<or> i=40 \<or> i=41 \<or> i=42 \<or> i=43 \<or> i=44 \<or> i=45 \<or> i=46 \<or> i=47 \<or> i=48 \<or> i=49
-      \<or> i=50 \<or> i=51 \<or> i=52 \<or> i=53 \<or> i=54 \<or> i=55 \<or> i=56 \<or> i=57 \<or> i=58 \<or> i=59
-      \<or> i=60 \<or> i=61 \<or> i=62 \<or> i=63"
-by arith
+
+
+
 
 lemma prime_odd_gt_2 [simp]:
    "\<lbrakk>prime (p::nat); odd p\<rbrakk> \<Longrightarrow> 2 < p"
@@ -2380,34 +1975,13 @@ by (drule prime_ge_2_nat, rule classical, simp)
 lemma length_greater_0_iff: "(xs \<noteq> []) = (0 < length xs)"
 by simp
 
-lemma finite_image_set2:
-  "finite {(x,y). P x y} \<Longrightarrow> finite { f x y | x y. P x y }"
-by (drule_tac f="\<lambda>(x,y). f x y" in finite_image_set, auto)
 
 (*** Modular arithmetic .. could become a separate file ***)
 
-lemma div_eq:
-  "\<lbrakk>prime (p::nat); k*p \<le> x; x < (k+1)*p\<rbrakk> \<Longrightarrow> x div p = k"
-by (induct k arbitrary: x, auto, subst le_div_geq, simp_all)
 
-lemma mod_eq_iff_int:
-"\<lbrakk>a mod b = (c::int)\<rbrakk> \<Longrightarrow> \<exists>k. a= k*b + c"
-  by (rule_tac x="a div b" in exI, drule sym, simp)
 
-lemma mod_eq_iff_nat:
-"\<lbrakk>a mod b = (c::nat)\<rbrakk> \<Longrightarrow> \<exists>k. a= k*b + c"
-by (rule_tac x="a div b" in exI, drule sym, simp)
 
-lemma mod_eq_dvd_diff_int:
-"\<lbrakk>0 \<le> c; c < b\<rbrakk> \<Longrightarrow> (a mod b = (c::int)) = (b dvd (a - c))"
-apply (auto simp add: dvd_def algebra_simps)
-by (metis div_mult_mod_eq)
 
-lemma mod_eq_dvd_diff_nat:
-"\<lbrakk>c < b; c \<le> a\<rbrakk> \<Longrightarrow> (a mod b = (c::nat)) = (b dvd (a - c))"
-apply (simp add: dvd_def le_imp_diff_is_add, rule iffI)
-apply (drule mod_eq_iff_nat, auto simp add: mult.commute)
-done
 
 (* Redundant?
 lemma mod_less_eq_dividend_int [simp]:
@@ -2416,62 +1990,23 @@ by (cut_tac m="nat a" and n="nat b" in  mod_less_eq_dividend,
     simp only: transfer_nat_int_functions)
 *)
 
-lemma mod_bound2:  "\<lbrakk>prime (p::nat)\<rbrakk> \<Longrightarrow> a mod p < p"
-by (drule prime_gt_0_nat, auto)
 
-lemma mod_pos:
-  "\<lbrakk>prime (p::nat); 0 < x mod p\<rbrakk>  \<Longrightarrow> 0 < x"
-by (rule classical, simp)
 
-lemma mod_pos_imp_not_dvd:
-  "\<lbrakk>prime (p::nat); 0 < x mod p\<rbrakk>  \<Longrightarrow> \<not> (p dvd x)"
-  by auto
 
 lemma mod_1 [simp]:
   "\<lbrakk>prime (p::nat)\<rbrakk>  \<Longrightarrow> 1 mod p = 1"
 by (drule prime_gt_1_nat, simp)
 
-lemma mod_eq_small_is_eq:
-   "\<lbrakk>(x::nat) < p;  (y::nat) < p;  x mod p = y mod p\<rbrakk> \<Longrightarrow> x = y"
-by simp
 
-lemma mod_add_limit:
-  "\<lbrakk>prime p; (x::nat) < p; y < p;  x + y = p * q\<rbrakk> \<Longrightarrow> q = 0 \<or> q = 1"
-by (drule_tac i=x and j=p and k=y and l=p in add_less_mono,
-    auto simp add: mult_2_right[ symmetric])
 
 lemma mod_add_inv_0 [simp]:
   "\<lbrakk>prime p; (x::nat) = 0; y < p\<rbrakk> \<Longrightarrow> ((x + y) mod p = 0) =  (y = 0)"
   by auto
 
-lemma mod_add_inv:
-  "\<lbrakk>prime p; (x::nat) < p; y < p; x \<noteq> y\<rbrakk> \<Longrightarrow> ((x + y) mod p = 0) =  (x = p - y)"
-  apply(auto)
-  by (metis add_diff_cancel_right' add_eq_0_iff_both_eq_0 dvd_def mod_add_limit
-            mult.right_neutral mult_0_right)
 
-lemma mod_sub_eq:
-  "\<lbrakk>prime p; (x::nat) < p; y < p; y \<le> x; (x - y) mod p = 0\<rbrakk> \<Longrightarrow> x = y"
-by auto
 
-lemma mod_square_0:
-   "\<lbrakk>prime p; (x::nat) < p;  x\<^sup>2 mod p = 0\<rbrakk> \<Longrightarrow> x=0"
-by (simp add: power2_eq_square  dvd_eq_mod_eq_0 [symmetric] prime_dvd_mult_nat,
-    auto simp add: dvd_def)
 
-lemma mod_square_eq_aux:
-   "\<lbrakk>prime p; (x::nat) < p;  (y::nat) < p; y\<^sup>2 \<le> x\<^sup>2; x\<^sup>2 mod p = y\<^sup>2 mod p\<rbrakk> \<Longrightarrow> x = p - y \<or> x = y"
-  apply (auto simp add: mod_eq_dvd_iff_nat, subst mod_add_inv [symmetric], simp, simp, simp, simp)
-  apply (subgoal_tac "p dvd (x+y)*(x-y)", thin_tac "p dvd x\<^sup>2 - y\<^sup>2")
-  apply (simp add: nat_dvd_not_less prime_dvd_mult_iff)
-  by (simp add: Groups.mult_ac(2) distrib_left power2_eq_square right_diff_distrib')
 
-lemma mod_square_eq:
-   "\<lbrakk>prime p; (x::nat) < p;  (y::nat) < p;  x\<^sup>2 mod p = y\<^sup>2 mod p\<rbrakk> \<Longrightarrow> x = p - y \<or> x = y"
-apply (case_tac "y\<^sup>2 \<le> x\<^sup>2")
-apply (erule mod_square_eq_aux, simp_all)
-apply (drule_tac x=y and y=x in mod_square_eq_aux, auto)
-done
 
 lemma mod_square_iff_aux:
    "\<lbrakk>prime p; (x::nat) < p; x\<^sup>2 \<le> (p - x)\<^sup>2\<rbrakk> \<Longrightarrow>  (p - x)\<^sup>2 mod p = x\<^sup>2 mod p"
@@ -2489,13 +2024,7 @@ apply (case_tac "x=0", auto)
 apply (drule_tac x="p-x" in mod_square_iff_aux, auto)
 done
 
-lemma mod_square_inv:
-  "\<lbrakk>prime p; (x::nat) < p; y < p; (x + y) mod p = 0\<rbrakk> \<Longrightarrow>  x\<^sup>2 mod p = y\<^sup>2 mod p"
-by (metis mod_add_inv mod_square_iff)
 
-lemma mod_square_inv_rev:
-  "\<lbrakk>prime p; (x::nat) < p; y < p; x\<^sup>2 mod p = y\<^sup>2 mod p; x \<noteq> y\<rbrakk> \<Longrightarrow>  (x + y) mod p = 0"
-by (drule_tac x=x and y=y in mod_square_eq, auto)
 
 
 lemma mod_add_sub_self [simp]:
@@ -2517,22 +2046,12 @@ lemma mod_bound_divisor [simp]:
  "\<lbrakk>prime (p::nat)\<rbrakk> \<Longrightarrow> y mod p < p"
 by (frule prime_gt_0_nat, erule_tac mod_less_divisor)
 
-lemma mod_bound_divisor2:
- "\<lbrakk>prime (p::nat)\<rbrakk> \<Longrightarrow> y mod p \<le> p"
-by (rule less_imp_le, simp)
 
 lemma mod_sub_self [simp]:
  "\<lbrakk>prime (p::nat); k*p \<le> x\<rbrakk> \<Longrightarrow> (x - (k*p)) mod p = x mod p"
 by (induct k arbitrary: x, auto,
     simp only: diff_diff_left [symmetric] le_mod_geq)
 
-lemma mod_sub_mod:
- "\<lbrakk>prime (p::nat); y \<le> x\<rbrakk> \<Longrightarrow> (x - y mod p) mod p = (x - y) mod p"
- apply (rule_tac t="x - y" and s = "x - (y mod p + y div p * p)" in subst, simp)
- apply (simp only: diff_diff_left [symmetric])
- apply (subst mod_sub_self, auto)
- apply (rule_tac c="y mod p" in add_le_imp_le_right, auto)
-done
 
 lemma mod_mult_pos [simp]:
   "\<lbrakk>prime (p::nat); 0 < x; x < p; 0 < y; y < p\<rbrakk>  \<Longrightarrow> 0 < (x * y) mod p"
@@ -2554,13 +2073,7 @@ apply (rule_tac t="_ - b" and s="_ - (b div c * c + b mod c)" in subst, simp)
 apply (simp only: diff_diff_left [symmetric], simp)
 done
 
-lemma mod_power_add:
-   "x ^ (y + z) mod p = (x ^ y) * (x ^ z) mod (p::nat)"
- by (simp add: power_add)
 
-lemma mod_power_mult:
-   "x ^ (y * z) mod p = (x ^ y mod p) ^ z mod (p::nat)"
- by (simp add: power_mod semiring_normalization_rules(31))
 
 
 (********************************************************************)
@@ -2652,8 +2165,6 @@ lemma less_le_suc:           "i < j \<Longrightarrow> (i \<le> j - (1::nat))"   
 lemma int_nonneg:            "0 \<le> i \<Longrightarrow> -i \<le> int n"    by auto
 lemma int_pos:               "0 < i \<Longrightarrow> -i < int n"     by auto
 
-lemma nat_add_to_diff:  "(n::nat) \<le> m \<Longrightarrow> (i + n = j + m) = (i = j + m - n)"
-   by auto
 
 lemma int_less_not_pos:     "i < j \<Longrightarrow> int k \<noteq> int i - int j"
   by auto
@@ -2699,8 +2210,6 @@ lemma unique_singleton2:   "(\<exists>!x. P = {x}) = (\<exists>!x. x \<in> P)"
   by (simp add: unique_singleton [symmetric],
       auto simp add: set_eq_iff singleton_iff)
 
-lemma list_singleton_set:  "\<lbrakk>distinct l; l = [x] \<rbrakk> \<Longrightarrow> x \<in> set l"
-   by auto
 
 lemma singleton_list_to_set: "\<lbrakk>distinct l \<rbrakk> \<Longrightarrow> (l = [x]) = (set l ={x})"
   apply (auto, simp add: list_eq_iff_nth_eq,
@@ -2775,20 +2284,7 @@ lemma nat_bin_induct:
   "\<lbrakk>P 0; \<And>n. P ((n+1) div 4) \<Longrightarrow> P (Suc n)\<rbrakk> \<Longrightarrow> P n"
   by (rule nat_less_induct, case_tac n, auto)
 
-lemma square_mono:
-  "\<lbrakk>i \<le> j; (0::int) \<le> i\<rbrakk> \<Longrightarrow> i*i \<le> j*j"
- by (frule mult_left_mono, simp,
-     cut_tac a=i and b=j and c=j in mult_right_mono, auto)
 
-lemma div_square:
-  "\<lbrakk>0 < j; 0 \<le> i\<rbrakk> \<Longrightarrow> ((i::int) div j) * (i div j) \<le> (i*i) div (j*j)"
-   apply (subst div_le_pos, cut_tac i=1 and j=j in square_mono,
-          simp_all (no_asm_simp) add: add1_zle_eq [symmetric])
-   apply (frule_tac i=i in div_pos_up_bound, rotate_tac -1, drule square_mono)
-   apply (frule_tac div_pos_pos_le, simp,
-          cut_tac a=0 and b="i div j" and c=j in mult_right_mono, simp_all,
-          simp add: algebra_simps)
-done
 
 
 (***********************************************************************
@@ -2809,16 +2305,10 @@ lemma div_mult_self5 [simp]:
 by (simp add: mult_ac add_ac)
 
 
-lemma set_eq_iff_p:  "(\<forall>i. (i \<in> A) = P i) = (A = {i. P i})"
-  by (auto)
 
 
 
-lemma suc_set: "{i. i>0 \<and> P (i - 1)} = Suc ` {i. P i}"
-  by (auto simp add: set_eq_iff image_iff)
 
-lemma suc_set2: "{i. i=0 \<or> P (i - 1)} = insert 0 (Suc ` {i. P i})"
-  by (auto simp add: set_eq_iff image_iff)
 
 (*----------------------------------------------------------------------------
  The lemma foldl_conv_concat has disappeared in Isabelle 2013.
@@ -2872,30 +2362,12 @@ lemma LeastMI2:
   apply blast
   done
 
-lemma LeastM_equality: "P k \<Longrightarrow> (\<And>x. P x \<Longrightarrow> m k \<le> m x) \<Longrightarrow> m (LEAST x WRT m. P x) = m k"
-  for m :: "_ \<Rightarrow> 'a::order"
-  apply (rule LeastMI2)
-    apply assumption
-   apply blast
-  apply (blast intro!: order_antisym)
-  done
 
-lemmas wf_linord_ex_has_least = Lattices_Big.wf_linord_ex_has_least
 
 lemmas ex_has_least_nat = Lattices_Big.ex_has_least_nat
 
-lemma LeastM_nat_lemma: "P k \<Longrightarrow> P (LeastM m P) \<and> (\<forall>y. P y \<longrightarrow> m (LeastM m P) \<le> m y)"
-  for m :: "'a \<Rightarrow> nat"
-  apply (simp add: LeastM_def)
-  apply (rule someI_ex)
-  apply (erule ex_has_least_nat)
-  done
 
-lemmas LeastM_natI = LeastM_nat_lemma [THEN conjunct1]
 
-lemma LeastM_nat_le: "P x \<Longrightarrow> m (LeastM m P) \<le> m x"
-  for m :: "'a \<Rightarrow> nat"
-  by (rule LeastM_nat_lemma [THEN conjunct2, THEN spec, THEN mp])
 
 
 subsection \<open>Greatest value operator\<close>
@@ -2911,24 +2383,7 @@ syntax
 translations
   "GREATESTM x WRT m. P" \<rightleftharpoons> "CONST GreatestM m (\<lambda>x. P)"
 
-lemma GreatestMI2:
-  "P x \<Longrightarrow>
-    (\<And>y. P y \<Longrightarrow> m y \<le> m x) \<Longrightarrow>
-    (\<And>x. P x \<Longrightarrow> \<forall>y. P y \<longrightarrow> m y \<le> m x \<Longrightarrow> Q x) \<Longrightarrow>
-    Q (GreatestM m P)"
-  apply (simp add: GreatestM_def)
-  apply (rule someI2_ex)
-   apply blast
-  apply blast
-  done
 
-lemma GreatestM_equality: "P k \<Longrightarrow> (\<And>x. P x \<Longrightarrow> m x \<le> m k) \<Longrightarrow> m (GREATESTM x WRT m. P x) = m k"
-  for m :: "_ \<Rightarrow> 'a::order"
-  apply (rule GreatestMI2 [where m = m])
-    apply assumption
-   apply blast
-  apply (blast intro!: order_antisym)
-  done
 
 (*
 lemma Greatest_equality: "P k \<Longrightarrow> (\<And>x. P x \<Longrightarrow> x \<le> k) \<Longrightarrow> (GREATESTM x. P x) = k"
@@ -2950,20 +2405,8 @@ lemma ex_has_greatest_nat:
      apply auto
   done
 *)
-lemma GreatestM_nat_lemma:
-  "P k \<Longrightarrow> \<forall>y. P y \<longrightarrow> m y < b \<Longrightarrow> P (GreatestM m P) \<and> (\<forall>y. P y \<longrightarrow> m y \<le> m (GreatestM m P))"
-  for m :: "'a \<Rightarrow> nat"
-  apply (simp add: GreatestM_def)
-  apply (rule someI_ex)
-  apply (erule ex_has_greatest_nat)
-  apply assumption
-  done
 
-lemmas GreatestM_natI = GreatestM_nat_lemma [THEN conjunct1]
 
-lemma GreatestM_nat_le: "P x \<Longrightarrow> \<forall>y. P y \<longrightarrow> m y < b \<Longrightarrow> m x \<le> m (GreatestM m P)"
-  for m :: "'a \<Rightarrow> nat"
-  by (blast dest: GreatestM_nat_lemma [THEN conjunct2, THEN spec, of P])
 end-proof
 
 end-spec
