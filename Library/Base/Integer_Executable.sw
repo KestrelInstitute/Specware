@@ -35,9 +35,8 @@ proof isa Integer__divides__1__obligation_refine_def
 end-proof
 
 proof isa Integer__divR__1__obligation_refine_def
-  apply (simp only: Integer__divR__1_def
-                    zabs_def nat_mult_distrib [symmetric] nat_less_eq_zless)
-  apply (auto simp add: divR_def)
+  by (simp add: Integer__divR__1_def divR_def nat_mult_distrib [of 2, simplified, symmetric]
+                zless_nat_conj eq_nat_nat_iff)
 end-proof
 
 proof isa Integer__divE__1__obligation_refine_def

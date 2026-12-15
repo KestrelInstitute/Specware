@@ -1387,7 +1387,7 @@ lemma divR_def_aux1: "\<lbrakk>b \<noteq> (0::int)\<rbrakk> \<Longrightarrow> (2
   apply (cut_tac k=2 and i=a and j=b in zdvd_zmult_eq, simp_all, thin_tac "b dvd 2 * a")
   apply (subgoal_tac "(a mod b) \<noteq> 0")
   defer
-  apply (simp add: dvd_eq_mod_eq_0)
+  apply (simp only: mod_eq_0_iff_dvd not_False_eq_True)
   apply (cases "b>0", auto simp add: dvd_def not_less_iff_gr_or_eq)
   (** 3a - b>0 **)
   apply (subgoal_tac "b*0 < b*k \<and> b*k < b*2", clarify)
@@ -1426,15 +1426,19 @@ done
 (*********** now the concrete subgoals of the proof obligation ***********)
 
 lemma divR_aux1:   "\<lbrakk>j \<noteq> (0::int)\<rbrakk> \<Longrightarrow> 2 * \<bar>\<bar>i\<bar> - \<bar>(i divR j) * j\<bar>\<bar> \<le> \<bar>j\<bar>"
-  by (auto simp add: divR_def abs_mod not_less divR_def_aux3 [symmetric])
+  apply (simp only: divR_def split: if_split, intro conjI impI)
+  subgoal by (auto simp add: abs_mod [symmetric])
+  subgoal by (simp add: divR_def_aux3 [symmetric] not_less)
+  done
 
 lemma divR_aux2:   "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>i mod j\<bar> = \<bar>j\<bar>\<rbrakk> \<Longrightarrow> 2 dvd i divR j"
   by (auto simp add: divR_def)
 
 lemma divR_aux3:   "\<lbrakk>j \<noteq> (0::int); i divR j \<noteq> 0\<rbrakk> \<Longrightarrow> sign (i divR j) = sign i * sign j"
-  by (auto simp add: divR_def divR_def_aux5,
-      rule divR_def_aux6, auto,
-      rule divR_def_aux6, auto)
+  apply (simp only: divR_def split: if_split, intro conjI impI)
+  subgoal by (simp add: divR_def_aux5)
+  subgoal by (rule divR_def_aux6) auto
+  done
 
 (* lemma divR_aux4:   "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>\<bar>i\<bar> - \<bar>(0::int) * j\<bar>\<bar> \<le> \<bar>j\<bar>\<rbrakk> \<Longrightarrow> i divR j = 0"
   by (simp add: divR_def, cases "0 < i \<or> i = 0",
@@ -1484,12 +1488,17 @@ lemma divR_aux5a_neg: "\<lbrakk>j < (0::int); 0 < i; 2 * \<bar>\<bar>i\<bar> - \
 lemma divR_aux5a: "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>\<bar>i\<bar> - \<bar>x * j\<bar>\<bar> \<le> \<bar>j\<bar>; sign x = sign i * sign j;
                     (2::int) * \<bar>i mod j\<bar> < \<bar>j\<bar>\<rbrakk>
                      \<Longrightarrow> x = i div j"
-    apply (cases "0 < i \<or> i = 0", auto simp add: not_less neq_iff)
-    apply (cut_tac i="i"  and j="j"  in divR_aux5a_neg, auto)
-    apply (cut_tac i="i"  and j="j"  in divR_aux5a_pos, auto)
-    apply (cut_tac i="-i" and j="-j" in divR_aux5a_pos, auto)
-    apply (cut_tac i="-i" and j="-j" in divR_aux5a_neg, auto)
-done
+  apply (cases i "0::int" rule: linorder_cases; cases j "0::int" rule: linorder_cases)
+  subgoal by (cut_tac i="-i" and j="-j" in divR_aux5a_pos, simp_all add: abs_mult)
+  subgoal by simp
+  subgoal by (cut_tac i="-i" and j="-j" in divR_aux5a_neg, simp_all add: abs_mult)
+  subgoal by (simp add: abs_mult)
+  subgoal by simp
+  subgoal by (simp add: abs_mult)
+  subgoal by (cut_tac i=i and j=j in divR_aux5a_neg, simp_all add: abs_mult)
+  subgoal by simp
+  subgoal by (cut_tac i=i and j=j in divR_aux5a_pos, simp_all add: abs_mult)
+  done
 
 
 (************* the proofs are very similar, with subtle differences.
@@ -1543,12 +1552,17 @@ done
 lemma divR_aux5b:  "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>\<bar>i\<bar> - \<bar>x * j\<bar>\<bar> \<le> \<bar>j\<bar>; sign x = sign i * sign j;
                     \<bar>j\<bar> < (2::int) * \<bar>i mod j\<bar>\<rbrakk>
                      \<Longrightarrow> x = i div j + 1"
-    apply (cases "0 < i \<or> i = 0", auto simp add: not_less neq_iff)
-    apply (cut_tac i="i"  and j="j"  in divR_aux5b_neg, auto)
-    apply (cut_tac i="i"  and j="j"  in divR_aux5b_pos, auto)
-    apply (cut_tac i="-i" and j="-j" in divR_aux5b_pos, auto)
-    apply (cut_tac i="-i" and j="-j" in divR_aux5b_neg, auto)
-done
+  apply (cases i "0::int" rule: linorder_cases; cases j "0::int" rule: linorder_cases)
+  subgoal by (cut_tac i="-i" and j="-j" in divR_aux5b_pos, simp_all add: abs_mult)
+  subgoal by simp
+  subgoal by (cut_tac i="-i" and j="-j" in divR_aux5b_neg, simp_all add: abs_mult)
+  subgoal by (simp add: abs_mult)
+  subgoal by simp
+  subgoal by (simp add: abs_mult)
+  subgoal by (cut_tac i=i and j=j in divR_aux5b_neg, simp_all add: abs_mult)
+  subgoal by simp
+  subgoal by (cut_tac i=i and j=j in divR_aux5b_pos, simp_all add: abs_mult)
+  done
 
 (****** With the proofs being that similar this should with just the "pos" version
         The trouble is that div is symmetric only if i AND j are negated ***)
@@ -1603,12 +1617,17 @@ lemma divR_aux6a_neg:  "\<lbrakk>j < (0::int); 0 < i; 2 * \<bar>\<bar>i\<bar> - 
 lemma divR_aux6a:  "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>\<bar>i\<bar> - \<bar>x * j\<bar>\<bar> \<le> \<bar>j\<bar>; sign x = sign i * sign j;
                      2 dvd x; 2 * \<bar>i mod j\<bar> = \<bar>j\<bar>; 2 dvd i div j\<rbrakk>
                      \<Longrightarrow> x = i div j"
-    apply (cases "0 < i \<or> i = 0", auto simp add: not_less neq_iff)
-    apply (cut_tac i="i"  and j="j"  in divR_aux6a_neg, auto)
-    apply (cut_tac i="i"  and j="j"  in divR_aux6a_pos, auto)
-    apply (cut_tac i="-i" and j="-j" in divR_aux6a_pos, auto)
-    apply (cut_tac i="-i" and j="-j" in divR_aux6a_neg, auto)
-done
+  apply (cases i "0::int" rule: linorder_cases; cases j "0::int" rule: linorder_cases)
+  subgoal by (cut_tac i="-i" and j="-j" in divR_aux6a_pos, simp_all add: abs_mult)
+  subgoal by simp
+  subgoal by (cut_tac i="-i" and j="-j" in divR_aux6a_neg, simp_all add: abs_mult)
+  subgoal by (simp add: abs_mult)
+  subgoal by simp
+  subgoal by (simp add: abs_mult)
+  subgoal by (cut_tac i=i and j=j in divR_aux6a_neg, simp_all add: abs_mult)
+  subgoal by simp
+  subgoal by (cut_tac i=i and j=j in divR_aux6a_pos, simp_all add: abs_mult)
+  done
 
 lemma divR_aux6b_pos:  "\<lbrakk>(0::int) < j; 0 < i; 2 * \<bar>\<bar>i\<bar> - \<bar>x * j\<bar>\<bar> \<le> \<bar>j\<bar>;
                          sign x = sign i * sign j;
@@ -1656,12 +1675,17 @@ lemma divR_aux6b_neg:  "\<lbrakk>j < (0::int); 0 < i; 2 * \<bar>\<bar>i\<bar> - 
 lemma divR_aux6b:  "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>\<bar>i\<bar> - \<bar>x * j\<bar>\<bar> \<le> \<bar>j\<bar>; sign x = sign i * sign j;
                     2 dvd x; 2 * \<bar>i mod j\<bar> = \<bar>j\<bar>; \<not> 2 dvd i div j\<rbrakk>
                      \<Longrightarrow> x = i div j + 1"
-    apply (cases "0 < i \<or> i = 0", auto simp add: not_less neq_iff)
-    apply (cut_tac i="i"  and j="j"  in divR_aux6b_neg, auto)
-    apply (cut_tac i="i"  and j="j"  in divR_aux6b_pos, auto)
-    apply (cut_tac i="-i" and j="-j" in divR_aux6b_pos, auto)
-    apply (cut_tac i="-i" and j="-j" in divR_aux6b_neg, auto)
-done
+  apply (cases i "0::int" rule: linorder_cases; cases j "0::int" rule: linorder_cases)
+  subgoal by (cut_tac i="-i" and j="-j" in divR_aux6b_pos, simp_all add: abs_mult)
+  subgoal by simp
+  subgoal by (cut_tac i="-i" and j="-j" in divR_aux6b_neg, simp_all add: abs_mult)
+  subgoal by (simp add: abs_mult)
+  subgoal by simp
+  subgoal by (simp add: abs_mult)
+  subgoal by (cut_tac i=i and j=j in divR_aux6b_neg, simp_all add: abs_mult)
+  subgoal by simp
+  subgoal by (cut_tac i=i and j=j in divR_aux6b_pos, simp_all add: abs_mult)
+  done
 
 
 lemma divR_aux6:   "\<lbrakk>j \<noteq> (0::int); 2 * \<bar>\<bar>i\<bar> - \<bar>x * j\<bar>\<bar> \<le> \<bar>j\<bar>; sign x = sign i * sign j;
@@ -2465,7 +2489,7 @@ by (simp add: power2_eq_square  dvd_eq_mod_eq_0 [symmetric] prime_dvd_mult_nat,
 
 lemma mod_square_eq_aux:
    "\<lbrakk>prime p; (x::nat) < p;  (y::nat) < p; y\<^sup>2 \<le> x\<^sup>2; x\<^sup>2 mod p = y\<^sup>2 mod p\<rbrakk> \<Longrightarrow> x = p - y \<or> x = y"
-  apply (auto simp add: mod_eq_dvd_iff_nat, subst mod_add_inv [symmetric], simp+)
+  apply (auto simp add: mod_eq_dvd_iff_nat, subst mod_add_inv [symmetric], simp, simp, simp, simp)
   apply (subgoal_tac "p dvd (x+y)*(x-y)", thin_tac "p dvd x\<^sup>2 - y\<^sup>2")
   apply (simp add: nat_dvd_not_less prime_dvd_mult_iff)
   by (simp add: Groups.mult_ac(2) distrib_left power2_eq_square right_diff_distrib')

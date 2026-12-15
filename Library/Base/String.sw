@@ -428,10 +428,8 @@ end-proof    % end verbatim block
 % ------------------------------------------------------------------------------
 
 proof Isa digitToString_injective [simp]
-  apply (subgoal_tac "x=0 \<or> x=1 \<or> x=2 \<or> x=3 \<or> x=4 \<or>
-                      x=5 \<or> x=6 \<or> x=7 \<or> x=8 \<or> x=9",
-         auto simp del: One_nat_def)
-  apply (drule sym, simp)+
+  apply (drule Nat__digitToString_Obligation_exhaustive)
+  by (elim disjE; simp add: eq_commute [of _ "Nat__digitToString y"] del: One_nat_def)
 end-proof
 
 proof Isa natToString_injective
@@ -454,9 +452,7 @@ proof Isa natToString_injective
 end-proof
 
 proof Isa length_of_digitToString [simp]
-  apply (subgoal_tac "d=0 \<or> d=1 \<or> d=2 \<or> d=3 \<or> d=4 \<or>
-                      d=5 \<or> d=6 \<or> d=7 \<or> d=8 \<or> d=9",
-         auto simp del: One_nat_def)
+  by (cut_tac x=d in Nat__digitToString_singleton, auto)
 end-proof
 
 proof Isa helperlemma

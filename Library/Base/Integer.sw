@@ -1123,8 +1123,24 @@ end-proof
 
 proof Isa divR_Obligation_the
  apply (simp add: divR_def_aux1 [symmetric])
- apply (rule_tac a="i divR j" in ex1I)
- apply (auto simp add: divR_def_lemmas)
+ apply (subgoal_tac "2 * \<bar>i\<bar> \<le> \<bar>j\<bar> \<longrightarrow> i divR j = 0")
+  apply (rule_tac a="i divR j" in ex1I)
+   apply (simp add: divR_aux1 divR_aux2 divR_aux3)
+  apply (case_tac "x = 0", simp)
+  apply (cases "2 * \<bar>i mod j\<bar> = \<bar>j\<bar>"; metis divR_aux5 divR_aux6)
+ apply (rule impI)
+ apply (cases i "0::int" rule: linorder_cases; cases j "0::int" rule: linorder_cases)
+ subgoal by (simp add: divR_def div_neg_neg_trivial mod_neg_neg_trivial)
+ subgoal by simp
+ subgoal using div_pos_neg_trivial [of "-i" "-j"] mod_pos_neg_trivial [of "-i" "-j"]
+   by (simp add: divR_def)
+ subgoal by (simp add: divR_def)
+ subgoal by simp
+ subgoal by (simp add: divR_def)
+ subgoal by (simp add: divR_def div_pos_neg_trivial mod_pos_neg_trivial)
+ subgoal by simp
+ subgoal by (simp add: divR_def div_pos_pos_trivial mod_pos_pos_trivial)
+  done
 end-proof
 
 proof Isa divR__def
@@ -1150,8 +1166,7 @@ proof Isa divR_of_negated_dividend
 end-proof
 
 proof Isa divides_iff_modR_0
-  apply (auto simp add: modR_def divR_def algebra_simps div_eq_if_dvd,
-         simp_all add: dvd_if_div_eq  dvd_eq_mod_eq_0 div_via_mod)
+  by (simp only: zdvd_is_dvd) (rule divides_iff_modR_0)
 end-proof
 
 proof Isa euclideanDivision
