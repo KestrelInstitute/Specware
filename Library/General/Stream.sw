@@ -755,9 +755,8 @@ end-proof
 
 proof Isa flattenF_Obligation_subtype0
  apply (drule Stream__flattenF_Obligation_subtype, simp add: Least_def)
- apply (rule the1I2, 
-        auto simp add: Integer__hasMin_p_def Integer__isMinIn_def )
- apply (rotate_tac 3, drule_tac x=y in spec, drule_tac x=x in spec, auto)
+ apply (rule the1I2, drule Integer__minIn_Obligation_the)
+ apply (auto simp add: Integer__isMinIn_def)
 end-proof
 
 proof Isa isoStream_Obligation_subtype

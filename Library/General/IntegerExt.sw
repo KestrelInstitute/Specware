@@ -769,19 +769,18 @@ proof Isa lcmOf_Obligation_subtype
           simp add: list_all_iff)
    apply (subgoal_tac "\<exists>k>0. (\<forall>n. 0 < n \<and> n \<in> numbers \<longrightarrow> n dvd k)",
           thin_tac _, erule exE)
-   apply (drule_tac m="\<lambda>x. x" in ex_has_least_nat, auto)
-   apply (rule_tac x="int x" in exI, auto)
-   apply (rotate_tac 2, drule_tac x="nat i1" in spec, auto)
-   using zero_less_imp_eq_int apply force
-   apply (rule_tac x="prod l" in exI,
-          auto simp add: prod_positive factors_dvd_prod)
+   apply (drule_tac m="\<lambda>x. x" in ex_has_least_nat)
+   subgoal by (clarsimp, rule_tac x="int x" in exI, clarsimp,
+               frule zero_less_imp_eq_int, auto)
+   subgoal by (clarsimp, rule_tac x="prod l" in exI,
+               auto simp add: prod_positive factors_dvd_prod)
+  done
 end-proof
 
 proof Isa lcmOf_Obligation_subtype0
   apply (drule Integer__lcmOf_Obligation_subtype, simp_all)
-  apply (unfold Least_def, rule the1I2,
-        auto simp add: Integer__hasMin_p_def Integer__isMinIn_def )
-  apply (rotate_tac 8, drule_tac x=y in spec, drule_tac x=x in spec, auto)
+  apply (unfold Least_def, rule the1I2, drule Integer__minIn_Obligation_the)
+  apply (auto simp add: Integer__isMinIn_def)
 end-proof
 
 proof Isa lcmOf_Obligation_subtype1
@@ -803,13 +802,13 @@ proof Isa gcdOf_Obligation_subtype
    apply (subgoal_tac "\<exists>k>0. (\<forall>n. 0 < n \<and> n \<in> numbers \<longrightarrow> k dvd n)",
           erule exE, erule exE)
    apply (rotate_tac 1,
-          drule_tac f="\<lambda>x. x" and b = "hd l + 1" in ex_has_greatest_nat, auto)
-   apply (drule_tac x="hd l" in bspec, simp,
-          drule_tac x="hd l" in spec, simp,
-          simp add: not_less_eq [symmetric],
-          rule classical, simp add: nat_dvd_not_less)
-   apply (rule_tac x="int x" in exI, auto)
-   using zero_less_imp_eq_int by force
+          drule_tac f="\<lambda>x. x" and b = "hd l + 1" in ex_has_greatest_nat)
+   subgoal for l k by (clarsimp, drule_tac x="hd l" in bspec, simp,
+               drule_tac x="hd l" in spec, clarsimp, drule (1) dvd_imp_le, simp)
+   subgoal for l k by (clarsimp, rule_tac x="int x" in exI, clarsimp,
+               frule zero_less_imp_eq_int, auto)
+   subgoal by (rule_tac x=1 in exI, simp)
+  done
 end-proof
 
 proof Isa gcdOf_Obligation_subtype0
