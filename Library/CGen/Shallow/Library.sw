@@ -1003,34 +1003,24 @@ theorem toInt_suffix:
   "\<lbrakk>TwosComplement__toInt bs \<in> TwosComplement__rangeForLength n ;
     n>0; length bs \<ge> n\<rbrakk> \<Longrightarrow>
   TwosComplement__toInt (List__suffix (bs, n)) = TwosComplement__toInt bs"
-  apply(case_tac "length bs = n", simp, drule le_neq_trans, simp)
-  apply(auto simp add: TwosComplement__toInt_def TC_lemmas
-                        toNat_suffix  hd_suffix)
-  apply(cases "hd bs = B0", simp_all)
-  apply(cut_tac x="take (length bs - n) bs" and y="drop (length bs - n) bs"
-            in toNat_app, auto, rotate_tac -1, thin_tac _)
-  apply(cut_tac bs="drop (length bs -n) bs" and len=n in Bits__toNat_hd_1, auto)
-  apply(cut_tac x="toNat(take (length bs - n) bs)"
-            and y="toNat(drop (length bs - n) bs)"
-            and n=n and k="length bs" in must_be_high_generic, auto)
-  apply(rotate_tac -1, erule rev_mp, simp,
-        subst hd_conv_nth, simp, simp)
-  (**** now the same argument again ****)
-  apply(cut_tac x="take (length bs - n) bs" and y="drop (length bs - n) bs"
-            in toNat_app, auto)
-  apply (cut_tac bs="drop (length bs -n) bs" and len=n in Bits__toNat_hd_0,
-         simp, simp, simp)
-  apply(rotate_tac -1, erule rev_mp, subst hd_conv_nth, simp, simp)
-  (**** and again ****)
-  apply(cut_tac x="take (length bs - n) bs" and y="drop (length bs - n) bs"
-            in toNat_app, auto)
-  apply(cut_tac x="toNat(take (length bs - n) bs)"
-            and y="toNat(drop (length bs - n) bs)"
-            and n=n and k="length bs" in must_be_high_generic, auto)
-  apply (simp add: field_simps,
-         simp only: of_nat_power[symmetric] of_nat_mult[symmetric] convert_to_nat of_nat_add int_int_eq
-                    of_nat_less_iff zle_int)
-  by (simp add: power_add [symmetric])
+proof -
+  assume r: "TwosComplement__toInt bs \<in> TwosComplement__rangeForLength n"
+     and n: "n>0" and l: "length bs \<ge> n"
+  let ?s = "List__suffix (bs, n)"
+  let ?h = "(2::int) ^ (n - 1)"
+  have ls: "length ?s = n" using l by (simp add: List__suffix_alt)
+  have n2: "(2::int) ^ n = 2 * ?h" using n by (cases n) auto
+  have rs: "TwosComplement__toInt ?s \<in> TwosComplement__rangeForLength n"
+    using TwosComplement__integer_range [of ?s] ls n by auto
+  have md: "TwosComplement__toInt ?s mod 2^n = TwosComplement__toInt bs mod 2^n"
+    using ls l n by (simp add: toNat_suffix)
+  have "(TwosComplement__toInt ?s + ?h) mod 2^n = (TwosComplement__toInt bs + ?h) mod 2^n"
+    using md by (metis mod_add_left_eq)
+  moreover have "-?h \<le> TwosComplement__toInt ?s" "TwosComplement__toInt ?s < ?h"
+                "-?h \<le> TwosComplement__toInt bs" "TwosComplement__toInt bs < ?h"
+    using rs r by (auto simp add: TC_lemmas TwosComplement__minForLength_def TwosComplement__maxForLength_def)
+  ultimately show ?thesis using n2 by (simp add: mod_pos_pos_trivial)
+qed
 
 
 theorem div_le_dividend_rule:
